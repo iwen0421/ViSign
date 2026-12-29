@@ -805,14 +805,14 @@
       const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
       const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
       const tipsClustered =
-        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.25;
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.22;
       const fingersCurledTowardThumb =
-        dist(lm[8], lm[4]) / palmScale < 0.34 &&
-        dist(lm[12], lm[4]) / palmScale < 0.42;
+        dist(lm[8], lm[4]) / palmScale < 0.24 &&
+        dist(lm[12], lm[4]) / palmScale < 0.32;
 
       return (
-        thumbToIndex < 0.35 &&
-        thumbToMiddle < 0.45 &&
+        thumbToIndex < 0.24 &&
+        thumbToMiddle < 0.34 &&
         tipsClustered &&
         fingersCurledTowardThumb
       );
