@@ -780,29 +780,7 @@
       return thumbStraightUp && thumbExtended && otherFingersCurled;
     }
 
-    function isSignO(lm) {
-      const palmScale = dist(lm[0], lm[9]) || 0.1;
-      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
-      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
-      const tipsClustered =
-        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.32;
-      const fingersCurledTowardThumb =
-        dist(lm[8], lm[4]) / palmScale < 0.42 &&
-        dist(lm[12], lm[4]) / palmScale < 0.48;
-
-      return (
-        thumbToIndex < 0.45 &&
-        thumbToMiddle < 0.55 &&
-        tipsClustered &&
-        fingersCurledTowardThumb
-      );
-    }
-
     function isSignG(lm) {
-      if (isSignO(lm)) {
-        return false;
-      }
-
       const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
       const indexSpanX = (lm[8].x - lm[5].x) * dirX;
       const indexSpanY = Math.abs(lm[8].y - lm[5].y);
@@ -812,14 +790,32 @@
       const ringSpanX = (lm[16].x - lm[13].x) * dirX;
       const pinkySpanX = (lm[20].x - lm[17].x) * dirX;
 
-      const indexHorizontal = indexSpanX > 0.12 && indexSpanX > indexSpanY * 1.5;
-      const thumbHorizontal = thumbSpanX > 0.06;
+      const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4;
+      const thumbHorizontal = thumbSpanX > 0.05;
       const othersNotExtendedAhead =
-        middleSpanX <= indexSpanX + 0.02 &&
-        ringSpanX < indexSpanX &&
+        middleSpanX <= indexSpanX + 0.03 &&
+        ringSpanX < indexSpanX + 0.01 &&
         pinkySpanX < indexSpanX - 0.01;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
+    }
+
+    function isSignO(lm) {
+      const palmScale = dist(lm[0], lm[9]) || 0.1;
+      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
+      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
+      const tipsClustered =
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.25;
+      const fingersCurledTowardThumb =
+        dist(lm[8], lm[4]) / palmScale < 0.34 &&
+        dist(lm[12], lm[4]) / palmScale < 0.42;
+
+      return (
+        thumbToIndex < 0.35 &&
+        thumbToMiddle < 0.45 &&
+        tipsClustered &&
+        fingersCurledTowardThumb
+      );
     }
 
     function classifySign(lm, f) {
@@ -837,12 +833,12 @@
         return "HELLO";
       }
 
-      if (isSignO(lm)) {
-        return "O";
-      }
-
       if (isSignG(lm)) {
         return "G";
+      }
+
+      if (isSignO(lm)) {
+        return "O";
       }
 
       const tipGap = dist(lm[8], lm[12]);
