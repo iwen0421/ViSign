@@ -37,34 +37,20 @@
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 32px 24px;
+      padding: 36px 24px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
     }
 
-    .logo {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--accent), var(--primary));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      font-weight: 800;
-      color: #052e16;
-    }
-
     h1 {
       margin: 0;
-      font-size: 30px;
+      font-size: 32px;
       letter-spacing: 0.5px;
     }
 
     .subtitle {
-      margin: 8px 0 28px;
+      margin: 10px 0 28px;
       color: var(--muted);
       font-size: 14px;
       line-height: 1.55;
@@ -106,29 +92,6 @@
       border: 1px solid #475569;
     }
     .btn-secondary:hover { background: #475569; }
-
-    .features {
-      margin-top: 24px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .feat-item {
-      background: rgba(15, 23, 42, 0.55);
-      border-radius: 10px;
-      padding: 10px 6px;
-    }
-    .feat-item b {
-      display: block;
-      color: var(--accent);
-      font-size: 13px;
-      margin-bottom: 2px;
-    }
 
     /* 设置弹窗 */
     .modal-backdrop {
@@ -220,7 +183,6 @@
 </head>
 <body>
   <main class="container">
-    <div class="logo">V</div>
     <h1>ViSign</h1>
     <p class="subtitle" id="subtitleText">
       基于 21 点手部骨骼追踪的实时国际手语识别<br>
@@ -236,21 +198,6 @@
         <span>⚙️</span>
         <span id="settingsBtnText">设置</span>
       </button>
-    </div>
-
-    <div class="features">
-      <div class="feat-item">
-        <b id="feat1Title">21 点骨骼</b>
-        <span id="feat1Desc">实时追踪</span>
-      </div>
-      <div class="feat-item">
-        <b id="feat2Title">常用短语</b>
-        <span>HELLO / YES</span>
-      </div>
-      <div class="feat-item">
-        <b id="feat3Title">语音朗读</b>
-        <span id="feat3Desc">一键播放</span>
-      </div>
     </div>
   </main>
 
@@ -306,11 +253,6 @@
         subtitle: "基于 21 点手部骨骼追踪的实时国际手语识别<br>支持字母指拼与常用短语翻译",
         startBtn: "打开摄像头并开始翻译",
         settingsBtn: "设置",
-        feat1Title: "21 点骨骼",
-        feat1Desc: "实时追踪",
-        feat2Title: "常用短语",
-        feat3Title: "语音朗读",
-        feat3Desc: "一键播放",
         modalTitle: "⚙️ 偏好设置",
         closeAria: "关闭",
         langLabel: "界面与朗读语言",
@@ -327,11 +269,6 @@
         subtitle: "Real-time international sign recognition with 21-point hand tracking<br>Supports fingerspelling & common phrases",
         startBtn: "Open Camera & Start",
         settingsBtn: "Settings",
-        feat1Title: "21 Landmarks",
-        feat1Desc: "Live Tracking",
-        feat2Title: "Phrases",
-        feat3Title: "Voice Readout",
-        feat3Desc: "One-Tap Speak",
         modalTitle: "⚙️ Preferences",
         closeAria: "Close",
         langLabel: "Language & Speech",
@@ -362,11 +299,6 @@
       document.getElementById("subtitleText").innerHTML = t.subtitle;
       document.getElementById("startBtnText").textContent = t.startBtn;
       document.getElementById("settingsBtnText").textContent = t.settingsBtn;
-      document.getElementById("feat1Title").textContent = t.feat1Title;
-      document.getElementById("feat1Desc").textContent = t.feat1Desc;
-      document.getElementById("feat2Title").textContent = t.feat2Title;
-      document.getElementById("feat3Title").textContent = t.feat3Title;
-      document.getElementById("feat3Desc").textContent = t.feat3Desc;
       document.getElementById("settingsTitle").textContent = t.modalTitle;
       closeBtn.setAttribute("aria-label", t.closeAria);
       document.getElementById("langLabel").textContent = t.langLabel;
