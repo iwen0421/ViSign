@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViSign</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .status { font-size: 14px; color: #cbd5e1; }
+    .stage {
+      position: relative;
+      width: 640px;
+      max-width: 95vw;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #334155;
+    }
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .panel {
+      width: 640px;
+      max-width: 95vw;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      background: #0ea5e9;
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      padding: 4px 14px;
+      border-radius: 8px;
+      min-width: 56px;
+      text-align: center;
+    }
+    .fingers { font-size: 13px; color: #94a3b8; }
+    .text-box {
+      width: 100%;
+      min-height: 48px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 20px;
+      letter-spacing: 1.5px;
+      box-sizing: border-box;
+      color: #38bdf8;
+      word-break: break-word;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { background: #475569; }
+    button.primary { background: #10b981; color: #052e16; font-weight: 600; }
+    .guide { font-size: 12px; color: #94a3b8; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <h3>ViSign</h3>
+  <div id="status" class="status">正在加载视觉模块...</div>
+
+  <div class="stage">
+    <video id="video" playsinline autoplay muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>当前识别：<span id="currentSign" class="badge">-</span></div>
+      <div id="fingersInfo" class="fingers">手指状态：等待检测手部...</div>
+    </div>
+
+    <div id="outputText" class="text-box"></div>
+
+    <div class="btns">
+      <button onclick="addSpace()">空格</button>
+      <button onclick="backspace()">退格</button>
+      <button onclick="clearText()">清空</button>
+      <button class="primary" onclick="speakText()">朗读文本</button>
+      <button onclick="copyLandmarks()">复制当前 21 点</button>
+    </div>
+
+    <div class="guide">
+      <b>短语触发规则：</b><br>
+      • <b>HELLO</b>：五指张开举在画面中上部（掌心/中指根 <code>y ≤ 0.48</code>）<br>
+      • <b>MY NAME IS</b>：手放在胸口位置（画面中间偏下 <code>x: 0.25~0.75, y: 0.56~0.95</code>）保持约 0.9 秒<br>
+      • <b>YES</b>：握拳上下晃动（最近 1.1 秒内垂直幅度明显）<br>
+      • <b>NO</b>：食指+中指伸直左右晃动（最近 1.1 秒内水平幅度明显）<br>
+      • <b>GREAT</b>：大拇指向上竖起（其余四指弯曲）
+    </div>
+    <div id="hint" style="font-size:12px; color:#64748b;">
+      提示：静态字母/短语稳定保持约 0.9 秒自动输入；动态手势检测到完整晃动后会直接填入。
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      HandLandmarker,
+      FilesetResolver
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+    const statusEl = document.getElementById("status");
+    const videoEl = document.getElementById("video");
+    const canvasEl = document.getElementById("canvas");
+    const ctx = canvasEl.getContext("2d");
+    const currentSignEl = document.getElementById("currentSign");
+    const fingersInfoEl = document.getElementById("fingersInfo");
+    const outputTextEl = document.getElementById("outputText");
+    const hintEl = document.getElementById("hint");
+
+    const CONNECTIONS = [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+      [0, 5], [5, 6], [6, 7], [7, 8],
+      [5, 9], [9, 10], [10, 11], [11, 12],
+      [9, 13], [13, 14], [14, 15], [15, 16],
+      [13, 17], [17, 18], [18, 19], [19, 20],
+      [0, 17]
+    ];
+
+    let lastLandmarks = null;
+    let holdSign = "";
+    let holdStart = 0;
+    let committedSign = false;
+    let lastDynamicTime = 0;
+
+    const motionHistory = [];
+
+    window.addSpace = () => { outputTextEl.textContent += " "; };
+    window.backspace = () => { outputTextEl.textContent = outputTextEl.textContent.slice(0, -1); };
+    window.clearText = () => { outputTextEl.textContent = ""; };
+    window.speakText = () => {
+      const txt = outputTextEl.textContent.trim();
+      if (!txt) return;
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "en-US";
+      speechSynthesis.speak(u);
+    };
+    window.copyLandmarks = async () => {
+      if (!lastLandmarks) {
+        hintEl.textContent = "目前画面中没有检测到手，请先把右手/左手举到画面里。";
+        return;
+      }
+      const data = JSON.stringify(lastLandmarks.map(p => ({
+        x: Number(p.x.toFixed(4)),
+        y: Number(p.y.toFixed(4)),
+        z: Number(p.z.toFixed(4))
+      })));
+      await navigator.clipboard.writeText(data);
+      hintEl.textContent = "已复制当前帧 21 点坐标到剪贴板！可以粘贴发给我用来微调。";
+    };
+
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function getFingerStates(lm) {
+      const indexUp  = lm[8].y < lm[6].y;
+      const middleUp = lm[12].y < lm[10].y;
+      const ringUp   = lm[16].y < lm[14].y;
+      const pinkyUp  = lm[20].y < lm[18].y;
+      const thumbUp  = dist(lm[4], lm[17]) > dist(lm[3], lm[17]) * 1.1;
+      return { thumbUp, indexUp, middleUp, ringUp, pinkyUp };
+    }
+
+    function detectMotionSign(lm, f, now) {
+      motionHistory.push({ x: lm[9].x, y: lm[9].y, t: now });
+      while (motionHistory.length > 0 && now - motionHistory[0].t > 1100) {
+        motionHistory.shift();
+      }
+      if (motionHistory.length < 5) return { sign: null, moving: false };
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const item of motionHistory) {
+        if (item.x < minX) minX = item.x;
+        if (item.x > maxX) maxX = item.x;
+        if (item.y < minY) minY = item.y;
+        if (item.y > maxY) maxY = item.y;
+      }
+
+      const spanX = maxX - minX;
+      const spanY = maxY - minY;
+      const moving = spanX > 0.05 || spanY > 0.05;
+
+      // YES：握拳状态且垂直晃动幅度足够
+      if (!f.indexUp && !f.middleUp && !f.ringUp && !f.pinkyUp && spanY > 0.065 && spanY >= spanX * 0.9) {
+        return { sign: "YES", moving };
+      }
+
+      // NO：食指+中指伸直（无名指/小指弯曲）且水平晃动幅度足够
+      if (f.indexUp && f.middleUp && !f.ringUp && !f.pinkyUp && spanX > 0.065 && spanX >= spanY * 0.9) {
+        return { sign: "NO", moving };
+      }
+
+      return { sign: null, moving };
+    }
+
+    function isOnChest(lm) {
+      // 手掌中心/中指根部位于画面水平中部偏下（胸口区域）
+      const cx = lm[9].x;
+      const cy = lm[9].y;
+      return cx >= 0.25 && cx <= 0.75 && cy >= 0.56 && cy <= 0.95;
+    }
+
+    function classifySign(lm, f, moving, now) {
+      const { thumbUp, indexUp, middleUp, ringUp, pinkyUp } = f;
+
+      // 1. GREAT：拇指向上竖起，其余四指弯曲
+          function isThumbPointingUp(lm) {
+      // 拇指尖(4)在拇指根部(2)、关节(3)和手腕(0)上方，且以向上为主（垂直位移 > 水平位移）
+      const dyUp = lm[2].y - lm[4].y;
+      const dx = Math.abs(lm[4].x - lm[2].x);
+      return (
+        lm[4].y < lm[3].y &&
+        lm[3].y < lm[2].y &&
+        dyUp > 0.06 &&
+        dyUp > dx &&
+        lm[4].y < lm[0].y - 0.08
+      );
+    }
+
+
+      // 2. MY NAME IS：手放在胸口位置
+      if (isOnChest(lm)) {
+        return "MY NAME IS";
+      }
+
+      // 3. HELLO：五指张开且不在胸口（通常举在画面中上部）
+      if (thumbUp && indexUp && middleUp && ringUp && pinkyUp && lm[9].y <= 0.55) {
+        return "HELLO";
+      }
+
+      // 正在明显晃动时，暂不抢先触发单一静态字母，留给 YES / NO 累积动作
+      if (moving) {
+        return "-";
+      }
+
+      // 4. 常见静态字母原型
+      const tipGap = dist(lm[8], lm[12]);
+      const thumbIndexGap = dist(lm[4], lm[8]);
+
+      if (!indexUp && !middleUp && !ringUp && !pinkyUp) {
+        return thumbUp ? "A" : "S";
+      }
+      if (!thumbUp && indexUp && middleUp && ringUp && pinkyUp) {
+        return "B";
+      }
+      if (indexUp && !middleUp && !ringUp && !pinkyUp) {
+        return thumbUp ? "L" : "D";
+      }
+      if (!indexUp && !middleUp && !ringUp && pinkyUp) {
+        return thumbUp ? "Y" : "I";
+      }
+      if (indexUp && middleUp && !ringUp && !pinkyUp) {
+        return tipGap > dist(lm[5], lm[9]) * 1.1 ? "V" : "U";
+      }
+      if (indexUp && middleUp && ringUp && !pinkyUp) {
+        return "W";
+      }
+      if (!indexUp && middleUp && ringUp && pinkyUp && thumbIndexGap < dist(lm[5], lm[9]) * 1.0) {
+        return "F";
+      }
+      return "-";
+    }
+
+    function formatCommittedText(sign) {
+      if (sign === "MY NAME IS") return "MY NAME IS ";
+      if (sign === "HELLO" || sign === "YES" || sign === "NO" || sign === "GREAT") {
+        return sign + " ";
+      }
+      return sign;
+    }
+
+    function drawSkeleton(landmarks) {
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const hand of landmarks) {
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 3;
+        for (const [startIdx, endIdx] of CONNECTIONS) {
+          const p1 = hand[startIdx];
+          const p2 = hand[endIdx];
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.stroke();
+        }
+        for (let i = 0; i < hand.length; i++) {
+          const pt = hand[i];
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, i === 0 ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = i % 4 === 0 ? "#ef4444" : "#38bdf8";
+          ctx.fill();
+        }
+      }
+    }
+
+    async function init() {
+      try {
+        statusEl.textContent = "正在加载 WASM 运行时...";
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        statusEl.textContent = "正在下载/初始化手部模型 (CPU)...";
+        const handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "CPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 2
+        });
+
+        statusEl.textContent = "模型已就绪，正在请求摄像头权限...";
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480 },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        canvasEl.width = videoEl.videoWidth || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
+        statusEl.textContent = "已就绪 — 请在画面中比出字母或短语手势";
+
+        let lastVideoTime = -1;
+        function renderLoop() {
+          if (videoEl.currentTime !== lastVideoTime) {
+            lastVideoTime = videoEl.currentTime;
+            const now = performance.now();
+            const results = handLandmarker.detectForVideo(videoEl, now);
+            const hands = results.landmarks || [];
+            drawSkeleton(hands);
+
+            if (hands.length > 0) {
+              const lm = hands[0];
+              lastLandmarks = lm;
+              const f = getFingerStates(lm);
+              fingersInfoEl.textContent =
+                `拇:${f.thumbUp ? "伸" : "弯"} 食:${f.indexUp ? "伸" : "弯"} 中:${f.middleUp ? "伸" : "弯"} 无:${f.ringUp ? "伸" : "弯"} 小:${f.pinkyUp ? "伸" : "弯"}`;
+
+              const { sign: dynamicSign, moving } = detectMotionSign(lm, f, now);
+
+              if (dynamicSign) {
+                currentSignEl.textContent = dynamicSign;
+                if (now - lastDynamicTime > 900) {
+                  outputTextEl.textContent += formatCommittedText(dynamicSign);
+                  lastDynamicTime = now;
+                  motionHistory.length = 0;
+                  holdSign = "";
+                  committedSign = false;
+                }
+              } else {
+                const sign = classifySign(lm, f, moving, now);
+                currentSignEl.textContent = sign;
+
+                if (sign !== "-" && sign === holdSign) {
+                  if (!committedSign && now - holdStart > 900) {
+                    outputTextEl.textContent += formatCommittedText(sign);
+                    committedSign = true;
+                  }
+                } else {
+                  holdSign = sign;
+                  holdStart = now;
+                  committedSign = false;
+                }
+              }
+            } else {
+              lastLandmarks = null;
+              currentSignEl.textContent = "-";
+              fingersInfoEl.textContent = "手指状态：等待检测手部...";
+              holdSign = "";
+              committedSign = false;
+              motionHistory.length = 0;
+            }
+          }
+          requestAnimationFrame(renderLoop);
+        }
+        renderLoop();
+      } catch (err) {
+        console.error("ViSign init error:", err);
+        statusEl.textContent = "启动失败：" + (err && err.message ? err.message : err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
