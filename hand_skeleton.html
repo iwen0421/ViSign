@@ -517,6 +517,18 @@
       }
     };
 
+    // 状态变量声明在 applySettingsToPage 定义与调用之前，避免暂时性死区（TDZ）报错
+    let videoLandmarker = null;
+    let imageLandmarker = null;
+    let cameraActive = false;
+    let rafId = null;
+    let lastLandmarks = null;
+    let holdSign = "";
+    let holdStart = 0;
+    let committedSign = false;
+    let lastDynamicTime = 0;
+    const motionHistory = [];
+
     function getSavedSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -562,18 +574,6 @@
     const speechLangSelect = document.getElementById("speechLang");
     const mirrorVideoCheckbox = document.getElementById("mirrorVideo");
     const showGuideCheckbox = document.getElementById("showGuide");
-
-    // 提前声明所有状态变量，避免 applySettingsToPage 初始化时触发 TDZ ReferenceError
-    let videoLandmarker = null;
-    let imageLandmarker = null;
-    let cameraActive = false;
-    let rafId = null;
-    let lastLandmarks = null;
-    let holdSign = "";
-    let holdStart = 0;
-    let committedSign = false;
-    let lastDynamicTime = 0;
-    const motionHistory = [];
 
     chartImgEl.addEventListener("error", () => {
       chartImgEl.classList.add("hidden");
