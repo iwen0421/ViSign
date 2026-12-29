@@ -790,7 +790,12 @@
       const ringSpanX = (lm[16].x - lm[13].x) * dirX;
       const pinkySpanX = (lm[20].x - lm[17].x) * dirX;
 
-      const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4;
+      // 区分向侧前方伸直的 G 与指尖向内弯拢成圆弧的 O
+      const indexChord = dist(lm[8], lm[5]);
+      const indexPath = dist(lm[5], lm[6]) + dist(lm[6], lm[7]) + dist(lm[7], lm[8]);
+      const indexStraightEnough = indexPath > 0 && indexChord / indexPath > 0.76;
+
+      const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4 && indexStraightEnough;
       const thumbHorizontal = thumbSpanX > 0.05;
       const othersNotExtendedAhead =
         middleSpanX <= indexSpanX + 0.04 &&
@@ -798,6 +803,26 @@
         pinkySpanX <= indexSpanX + 0.02;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
+    }
+
+    function isSignO(lm) {
+      const thumbIndexTipGap = dist(lm[4], lm[8]);
+      const palmScale = dist(lm[0], lm[9]) || 0.1;
+      const tipsClosed = thumbIndexTipGap < palmScale * 0.42;
+
+      const fingers = [
+        [5, 6, 8],
+        [9, 10, 12],
+        [13, 14, 16],
+        [17, 18, 20]
+      ];
+      const curvedCount = fingers.filter(([mcp, pip, tip]) => {
+        const chord = dist(lm[tip], lm[mcp]);
+        const path = dist(lm[mcp], lm[pip]) + dist(lm[pip], lm[tip]);
+        return path > 0 && chord / path < 0.85;
+      }).length;
+
+      return tipsClosed && curvedCount >= 3;
     }
 
     function classifySign(lm, f) {
@@ -813,6 +838,10 @@
 
       if (thumbUp && indexUp && middleUp && ringUp && pinkyUp && lm[9].y <= 0.55) {
         return "HELLO";
+      }
+
+      if (isSignO(lm)) {
+        return "O";
       }
 
       if (isSignG(lm)) {
