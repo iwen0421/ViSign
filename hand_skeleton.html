@@ -780,11 +780,26 @@
       return thumbStraightUp && thumbExtended && otherFingersCurled;
     }
 
+    function isSignO(lm) {
+      const palmScale = dist(lm[0], lm[9]) || 0.1;
+      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
+      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
+      const tipsClustered =
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.32;
+      const fingersCurledTowardThumb =
+        dist(lm[8], lm[4]) / palmScale < 0.42 &&
+        dist(lm[12], lm[4]) / palmScale < 0.48;
+
+      return (
+        thumbToIndex < 0.45 &&
+        thumbToMiddle < 0.55 &&
+        tipsClustered &&
+        fingersCurledTowardThumb
+      );
+    }
+
     function isSignG(lm) {
-      // 弯曲成 O 的指尖（8, 12, 16, 20）聚拢向拇指尖（4），避免误判为 G
-      const fingerTips = [lm[8], lm[12], lm[16], lm[20]];
-      const tipsClusteredToThumb = fingerTips.every(tip => dist(tip, lm[4]) < 0.055);
-      if (tipsClusteredToThumb) {
+      if (isSignO(lm)) {
         return false;
       }
 
@@ -805,22 +820,6 @@
         pinkySpanX < indexSpanX - 0.01;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
-    }
-
-    function isSignO(lm) {
-      const palmScale = dist(lm[0], lm[9]) || 0.1;
-      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
-      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
-      const tipsSpread =
-        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale);
-      const indexCurled = dist(lm[8], lm[5]) < dist(lm[6], lm[5]) * 1.05;
-
-      return (
-        thumbToIndex < 0.36 &&
-        thumbToMiddle < 0.45 &&
-        tipsSpread < 0.24 &&
-        indexCurled
-      );
     }
 
     function classifySign(lm, f) {
