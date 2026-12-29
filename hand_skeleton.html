@@ -776,7 +776,44 @@
       return thumbStraightUp && thumbExtended && otherFingersCurled;
     }
 
+    function isSignO(lm) {
+      const palmScale = dist(lm[0], lm[9]) || 0.1;
+      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
+      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
+      const tipsSpread =
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale);
+
+      const closeCount = [lm[8], lm[12], lm[16], lm[20]].filter(
+        tip => dist(tip, lm[4]) / palmScale < 0.75
+      ).length;
+
+      const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
+      const indexSpanX = (lm[8].x - lm[5].x) * dirX;
+      const indexSpanY = Math.abs(lm[8].y - lm[5].y);
+      const thumbSpanX = (lm[4].x - lm[2].x) * dirX;
+      const looksLikeHorizontalG =
+        indexSpanX > palmScale * 0.36 &&
+        indexSpanX > indexSpanY * 1.35 &&
+        thumbSpanX > palmScale * 0.22 &&
+        thumbToIndex > 0.38;
+
+      if (looksLikeHorizontalG) {
+        return false;
+      }
+
+      return (
+        thumbToIndex < 0.56 &&
+        thumbToMiddle < 0.72 &&
+        tipsSpread < 0.46 &&
+        closeCount >= 2
+      );
+    }
+
     function isSignG(lm) {
+      if (isSignO(lm)) {
+        return false;
+      }
+
       const palmScale = dist(lm[0], lm[9]) || 0.1;
       const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
       const indexSpanX = (lm[8].x - lm[5].x) * dirX;
@@ -797,25 +834,6 @@
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
     }
 
-    function isSignO(lm) {
-      const palmScale = dist(lm[0], lm[9]) || 0.1;
-      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
-      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
-      const tipsSpread =
-        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale);
-
-      const closeCount = [lm[8], lm[12], lm[16], lm[20]].filter(
-        tip => dist(tip, lm[4]) / palmScale < 0.8
-      ).length;
-
-      return (
-        thumbToIndex < 0.55 &&
-        thumbToMiddle < 0.78 &&
-        tipsSpread < 0.5 &&
-        closeCount >= 2
-      );
-    }
-
     function classifySign(lm, f) {
       const { thumbUp, indexUp, middleUp, ringUp, pinkyUp } = f;
 
@@ -831,12 +849,12 @@
         return "HELLO";
       }
 
-      if (isSignG(lm)) {
-        return "G";
-      }
-
       if (isSignO(lm)) {
         return "O";
+      }
+
+      if (isSignG(lm)) {
+        return "G";
       }
 
       const tipGap = dist(lm[8], lm[12]);
