@@ -698,6 +698,27 @@
       return thumbStraightUp && thumbExtended && otherFingersCurled;
     }
 
+    function isSignG(lm) {
+      // 手掌横向时，食指(8)与拇指(4)在水平方向向同一侧伸出，且中指/无名指/小指未明显更靠前伸直
+      const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
+      const indexSpanX = (lm[8].x - lm[5].x) * dirX;
+      const indexSpanY = Math.abs(lm[8].y - lm[5].y);
+      const thumbSpanX = (lm[4].x - lm[2].x) * dirX;
+
+      const middleSpanX = (lm[12].x - lm[9].x) * dirX;
+      const ringSpanX = (lm[16].x - lm[13].x) * dirX;
+      const pinkySpanX = (lm[20].x - lm[17].x) * dirX;
+
+      const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4;
+      const thumbHorizontal = thumbSpanX > 0.05;
+      const othersNotExtendedAhead =
+        middleSpanX <= indexSpanX + 0.03 &&
+        ringSpanX < indexSpanX + 0.01 &&
+        pinkySpanX < indexSpanX - 0.01;
+
+      return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
+    }
+
     function classifySign(lm, f, moving, now) {
       const { thumbUp, indexUp, middleUp, ringUp, pinkyUp } = f;
 
@@ -715,6 +736,10 @@
 
       if (moving) {
         return "-";
+      }
+
+      if (isSignG(lm)) {
+        return "G";
       }
 
       const tipGap = dist(lm[8], lm[12]);
