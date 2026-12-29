@@ -136,9 +136,8 @@
     }
     .row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 8px;
     }
     .badge {
@@ -805,14 +804,14 @@
       const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
       const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
       const tipsClustered =
-        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.22;
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.2;
       const fingersCurledTowardThumb =
-        dist(lm[8], lm[4]) / palmScale < 0.24 &&
-        dist(lm[12], lm[4]) / palmScale < 0.32;
+        dist(lm[8], lm[4]) / palmScale < 0.2 &&
+        dist(lm[12], lm[4]) / palmScale < 0.28;
 
       return (
-        thumbToIndex < 0.24 &&
-        thumbToMiddle < 0.34 &&
+        thumbToIndex < 0.2 &&
+        thumbToMiddle < 0.3 &&
         tipsClustered &&
         fingersCurledTowardThumb
       );
