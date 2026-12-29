@@ -345,7 +345,7 @@
 
       <div class="saved-tip" id="savedTip"></div>
 
-      <button class="btn primary" id="saveSettingsBtn" type="button" style="width:100%; padding:12px; font-size:15px;">
+      <button class="primary" id="saveSettingsBtn" type="button" style="width:100%; padding:12px; font-size:15px;">
         <span id="saveBtnText">保存设置</span>
       </button>
     </div>
@@ -647,19 +647,10 @@
       const spanY = maxY - minY;
       const moving = spanX > 0.075 || spanY > 0.075;
 
-      // YES：握拳状态且有明显上下晃动幅度（提高阈值，避免比字母 A 时轻微抖动误触发）
-      if (
-        !f.indexUp &&
-        !f.middleUp &&
-        !f.ringUp &&
-        !f.pinkyUp &&
-        spanY > 0.11 &&
-        spanY >= spanX * 1.2
-      ) {
+      if (!f.indexUp && !f.middleUp && !f.ringUp && !f.pinkyUp && spanY > 0.11 && spanY >= spanX * 1.2) {
         return { sign: "YES", moving };
       }
 
-      // NO：食指+中指伸直（无名指/小指弯曲）且水平晃动幅度足够
       if (f.indexUp && f.middleUp && !f.ringUp && !f.pinkyUp && spanX > 0.065 && spanX >= spanY * 0.9) {
         return { sign: "NO", moving };
       }
@@ -699,7 +690,6 @@
     }
 
     function isSignG(lm) {
-      // 手掌横向时，食指(8)与拇指(4)在水平方向向同一侧伸出，且中指/无名指/小指未明显更靠前伸直
       const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
       const indexSpanX = (lm[8].x - lm[5].x) * dirX;
       const indexSpanY = Math.abs(lm[8].y - lm[5].y);
