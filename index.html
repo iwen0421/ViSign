@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ViSign - 国际手语识别</title>
+  <title>ViSign </title>
   <style>
     :root {
       --bg: #0f172a;
@@ -223,33 +223,33 @@
     <div class="logo">V</div>
     <h1>ViSign</h1>
     <p class="subtitle">
-      基于 21 点手部骨骼追踪的实时国际手语识别<br>
-      支持字母指拼与常用短语翻译
+      Real-time International Sign Language Recognition Based on 21-Point Hand Skeleton Tracking<br>
+      Supports fingerspelling and translation of common phrases
     </p>
 
     <div class="actions">
       <a class="btn btn-primary" href="./hand_skeleton.html">
         <span>📷</span>
-        <span>打开摄像头并开始翻译</span>
+        <span>Open Camera and Start Translation</span>
       </a>
       <button class="btn btn-secondary" id="openSettingsBtn" type="button">
         <span>⚙️</span>
-        <span>设置</span>
+        <span>Settings</span>
       </button>
     </div>
 
     <div class="features">
       <div class="feat-item">
-        <b>21 点骨骼</b>
-        实时追踪
+        <b>21 Point Skeleton</b>
+        Real-time Tracking
       </div>
       <div class="feat-item">
-        <b>常用短语</b>
+        <b>Common Phrases</b>
         HELLO / YES
       </div>
       <div class="feat-item">
-        <b>语音朗读</b>
-        一键播放
+        <b>Text-to-Speech</b>
+        One-click Playback
       </div>
     </div>
   </main>
@@ -258,14 +258,14 @@
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="settingsTitle">⚙️ 偏好设置</h2>
-        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="关闭">&times;</button>
+        <h2 id="settingsTitle">⚙️ Preference Settings</h2>
+        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="Close">&times;</button>
       </div>
 
       <div class="setting-row">
         <div>
-          <div class="setting-label">朗读语言</div>
-          <div class="setting-desc">点击“朗读文本”时的语音语言</div>
+          <div class="setting-label">Read</div>
+          <div class="setting-desc">The speech language when clicking "Read Text"</div>
         </div>
         <select id="speechLang">
           <option value="en-US">English (en-US)</option>
@@ -275,16 +275,16 @@
 
       <div class="setting-row">
         <div>
-          <div class="setting-label">画面镜像翻转</div>
-          <div class="setting-desc">像照镜子一样显示摄像头画面</div>
+          <div class="setting-label">Mirror the image</div>
+          <div class="setting-desc">Display the camera feed as if looking in a mirror</div>
         </div>
         <input type="checkbox" id="mirrorVideo" checked />
       </div>
 
       <div class="setting-row">
         <div>
-          <div class="setting-label">显示手势触发说明</div>
-          <div class="setting-desc">在识别页面下方展示短语规则提示</div>
+          <div class="setting-label">Show gesture trigger instructions</div>
+          <div class="setting-desc">Display phrase rule prompts at the bottom of the recognition page</div>
         </div>
         <input type="checkbox" id="showGuide" checked />
       </div>
@@ -292,7 +292,7 @@
       <div class="saved-tip" id="savedTip"></div>
 
       <button class="btn btn-primary" id="saveSettingsBtn" type="button" style="margin-top: 8px;">
-        保存设置
+        Save settings
       </button>
     </div>
   </div>
@@ -318,7 +318,7 @@
         if (typeof s.mirrorVideo === "boolean") mirrorVideoEl.checked = s.mirrorVideo;
         if (typeof s.showGuide === "boolean") showGuideEl.checked = s.showGuide;
       } catch (e) {
-        console.warn("读取设置失败:", e);
+        console.warn("Failed to read settings:", e);
       }
     }
 
@@ -345,7 +345,7 @@
         showGuide: showGuideEl.checked
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-      savedTip.textContent = "已保存设置！";
+      savedTip.textContent = "Settings saved!";
       setTimeout(closeModal, 600);
     });
   </script>
