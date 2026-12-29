@@ -738,10 +738,6 @@
       const spanY = maxY - minY;
       const moving = spanX > 0.075 || spanY > 0.075;
 
-      if (!f.indexUp && !f.middleUp && !f.ringUp && !f.pinkyUp && spanY > 0.11 && spanY >= spanX * 1.2) {
-        return { sign: "YES", moving };
-      }
-
       if (f.indexUp && f.middleUp && !f.ringUp && !f.pinkyUp && spanX > 0.065 && spanX >= spanY * 0.9) {
         return { sign: "NO", moving };
       }
@@ -760,9 +756,9 @@
         lm[4].y < lm[3].y &&
         lm[3].y < lm[2].y &&
         lm[2].y - lm[4].y > 0.08 &&
-        lm[4].y < lm[5].y - 0.05;
+        lm[4].y < lm[5].y - 0.06;
 
-      const thumbExtended = dist(lm[4], lm[9]) > dist(lm[2], lm[9]) * 1.1;
+      const thumbExtended = dist(lm[4], lm[9]) > dist(lm[2], lm[9]) * 1.15;
 
       const fingers = [
         [5, 6, 8],
@@ -791,12 +787,12 @@
       const ringSpanX = (lm[16].x - lm[13].x) * dirX;
       const pinkySpanX = (lm[20].x - lm[17].x) * dirX;
 
-      const indexHorizontal = indexSpanX > palmScale * 0.32 && indexSpanX > indexSpanY * 1.15;
-      const thumbHorizontal = thumbSpanX > palmScale * 0.14;
+      const indexHorizontal = indexSpanX > palmScale * 0.24 && indexSpanX >= indexSpanY * 0.85;
+      const thumbHorizontal = thumbSpanX > palmScale * 0.08;
       const othersNotExtendedAhead =
-        middleSpanX <= indexSpanX + palmScale * 0.18 &&
-        ringSpanX <= indexSpanX + palmScale * 0.12 &&
-        pinkySpanX <= indexSpanX + palmScale * 0.08;
+        middleSpanX <= indexSpanX + palmScale * 0.24 &&
+        ringSpanX <= indexSpanX + palmScale * 0.18 &&
+        pinkySpanX <= indexSpanX + palmScale * 0.14;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
     }
@@ -809,13 +805,13 @@
         (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale);
 
       const closeCount = [lm[8], lm[12], lm[16], lm[20]].filter(
-        tip => dist(tip, lm[4]) / palmScale < 0.65
+        tip => dist(tip, lm[4]) / palmScale < 0.8
       ).length;
 
       return (
-        thumbToIndex < 0.42 &&
-        thumbToMiddle < 0.62 &&
-        tipsSpread < 0.38 &&
+        thumbToIndex < 0.55 &&
+        thumbToMiddle < 0.78 &&
+        tipsSpread < 0.5 &&
         closeCount >= 2
       );
     }
