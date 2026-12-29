@@ -563,6 +563,7 @@
     const mirrorVideoCheckbox = document.getElementById("mirrorVideo");
     const showGuideCheckbox = document.getElementById("showGuide");
 
+    // 提前声明所有状态变量，避免 applySettingsToPage 初始化时触发 TDZ ReferenceError
     let videoLandmarker = null;
     let imageLandmarker = null;
     let cameraActive = false;
