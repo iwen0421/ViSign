@@ -517,7 +517,6 @@
       }
     };
 
-    // 状态变量声明在 applySettingsToPage 定义与调用之前，避免暂时性死区（TDZ）报错
     let videoLandmarker = null;
     let imageLandmarker = null;
     let cameraActive = false;
@@ -794,9 +793,9 @@
       const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4;
       const thumbHorizontal = thumbSpanX > 0.05;
       const othersNotExtendedAhead =
-        middleSpanX <= indexSpanX + 0.03 &&
-        ringSpanX < indexSpanX + 0.01 &&
-        pinkySpanX < indexSpanX - 0.01;
+        middleSpanX <= indexSpanX + 0.04 &&
+        ringSpanX <= indexSpanX + 0.03 &&
+        pinkySpanX <= indexSpanX + 0.02;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
     }
