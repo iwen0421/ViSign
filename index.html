@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ViSign </title>
+  <title>ViSign - 国际手语识别 / International Sign Language</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -67,7 +67,7 @@
       margin: 8px 0 28px;
       color: var(--muted);
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .actions {
@@ -145,7 +145,7 @@
 
     .modal {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -222,34 +222,34 @@
   <main class="container">
     <div class="logo">V</div>
     <h1>ViSign</h1>
-    <p class="subtitle">
-      Real-time International Sign Language Recognition Based on 21-Point Hand Skeleton Tracking<br>
-      Supports fingerspelling and translation of common phrases
+    <p class="subtitle" id="subtitleText">
+      基于 21 点手部骨骼追踪的实时国际手语识别<br>
+      支持字母指拼与常用短语翻译
     </p>
 
     <div class="actions">
       <a class="btn btn-primary" href="./hand_skeleton.html">
         <span>📷</span>
-        <span>Open Camera and Start Translation</span>
+        <span id="startBtnText">打开摄像头并开始翻译</span>
       </a>
       <button class="btn btn-secondary" id="openSettingsBtn" type="button">
         <span>⚙️</span>
-        <span>Settings</span>
+        <span id="settingsBtnText">设置</span>
       </button>
     </div>
 
     <div class="features">
       <div class="feat-item">
-        <b>21 Point Skeleton</b>
-        Real-time Tracking
+        <b id="feat1Title">21 点骨骼</b>
+        <span id="feat1Desc">实时追踪</span>
       </div>
       <div class="feat-item">
-        <b>Common Phrases</b>
-        HELLO / YES
+        <b id="feat2Title">常用短语</b>
+        <span>HELLO / YES</span>
       </div>
       <div class="feat-item">
-        <b>Text-to-Speech</b>
-        One-click Playback
+        <b id="feat3Title">语音朗读</b>
+        <span id="feat3Desc">一键播放</span>
       </div>
     </div>
   </main>
@@ -258,33 +258,33 @@
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="settingsTitle">⚙️ Preference Settings</h2>
-        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="Close">&times;</button>
+        <h2 id="settingsTitle">⚙️ 偏好设置</h2>
+        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="关闭">&times;</button>
       </div>
 
       <div class="setting-row">
         <div>
-          <div class="setting-label">Read</div>
-          <div class="setting-desc">The speech language when clicking "Read Text"</div>
+          <div class="setting-label" id="langLabel">界面与朗读语言</div>
+          <div class="setting-desc" id="langDesc">切换首页语言及朗读语音语言</div>
         </div>
         <select id="speechLang">
-          <option value="en-US">English (en-US)</option>
           <option value="zh-CN">中文 (zh-CN)</option>
+          <option value="en-US">English (en-US)</option>
         </select>
       </div>
 
       <div class="setting-row">
         <div>
-          <div class="setting-label">Mirror the image</div>
-          <div class="setting-desc">Display the camera feed as if looking in a mirror</div>
+          <div class="setting-label" id="mirrorLabel">画面镜像翻转</div>
+          <div class="setting-desc" id="mirrorDesc">像照镜子一样显示摄像头画面</div>
         </div>
         <input type="checkbox" id="mirrorVideo" checked />
       </div>
 
       <div class="setting-row">
         <div>
-          <div class="setting-label">Show gesture trigger instructions</div>
-          <div class="setting-desc">Display phrase rule prompts at the bottom of the recognition page</div>
+          <div class="setting-label" id="guideLabel">显示手势触发说明</div>
+          <div class="setting-desc" id="guideDesc">在识别页面下方展示短语规则提示</div>
         </div>
         <input type="checkbox" id="showGuide" checked />
       </div>
@@ -292,13 +292,59 @@
       <div class="saved-tip" id="savedTip"></div>
 
       <button class="btn btn-primary" id="saveSettingsBtn" type="button" style="margin-top: 8px;">
-        Save settings
+        <span id="saveBtnText">保存设置</span>
       </button>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "visign_settings_v1";
+
+    const I18N = {
+      "zh-CN": {
+        pageTitle: "ViSign - 国际手语识别",
+        subtitle: "基于 21 点手部骨骼追踪的实时国际手语识别<br>支持字母指拼与常用短语翻译",
+        startBtn: "打开摄像头并开始翻译",
+        settingsBtn: "设置",
+        feat1Title: "21 点骨骼",
+        feat1Desc: "实时追踪",
+        feat2Title: "常用短语",
+        feat3Title: "语音朗读",
+        feat3Desc: "一键播放",
+        modalTitle: "⚙️ 偏好设置",
+        closeAria: "关闭",
+        langLabel: "界面与朗读语言",
+        langDesc: "切换首页语言及朗读语音语言",
+        mirrorLabel: "画面镜像翻转",
+        mirrorDesc: "像照镜子一样显示摄像头画面",
+        guideLabel: "显示手势触发说明",
+        guideDesc: "在识别页面下方展示短语规则提示",
+        saveBtn: "保存设置",
+        savedTip: "已保存设置！"
+      },
+      "en-US": {
+        pageTitle: "ViSign - International Sign Language",
+        subtitle: "Real-time international sign recognition with 21-point hand tracking<br>Supports fingerspelling & common phrases",
+        startBtn: "Open Camera & Start",
+        settingsBtn: "Settings",
+        feat1Title: "21 Landmarks",
+        feat1Desc: "Live Tracking",
+        feat2Title: "Phrases",
+        feat3Title: "Voice Readout",
+        feat3Desc: "One-Tap Speak",
+        modalTitle: "⚙️ Preferences",
+        closeAria: "Close",
+        langLabel: "Language & Speech",
+        langDesc: "Switch UI language and voice readout language",
+        mirrorLabel: "Mirror Camera",
+        mirrorDesc: "Flip camera view horizontally like a mirror",
+        guideLabel: "Show Gesture Guide",
+        guideDesc: "Display phrase trigger rules on the recognition page",
+        saveBtn: "Save Settings",
+        savedTip: "Settings saved!"
+      }
+    };
+
     const modal = document.getElementById("settingsModal");
     const openBtn = document.getElementById("openSettingsBtn");
     const closeBtn = document.getElementById("closeSettingsBtn");
@@ -309,16 +355,44 @@
     const mirrorVideoEl = document.getElementById("mirrorVideo");
     const showGuideEl = document.getElementById("showGuide");
 
+    function applyLanguage(lang) {
+      const t = I18N[lang] || I18N["zh-CN"];
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+      document.getElementById("subtitleText").innerHTML = t.subtitle;
+      document.getElementById("startBtnText").textContent = t.startBtn;
+      document.getElementById("settingsBtnText").textContent = t.settingsBtn;
+      document.getElementById("feat1Title").textContent = t.feat1Title;
+      document.getElementById("feat1Desc").textContent = t.feat1Desc;
+      document.getElementById("feat2Title").textContent = t.feat2Title;
+      document.getElementById("feat3Title").textContent = t.feat3Title;
+      document.getElementById("feat3Desc").textContent = t.feat3Desc;
+      document.getElementById("settingsTitle").textContent = t.modalTitle;
+      closeBtn.setAttribute("aria-label", t.closeAria);
+      document.getElementById("langLabel").textContent = t.langLabel;
+      document.getElementById("langDesc").textContent = t.langDesc;
+      document.getElementById("mirrorLabel").textContent = t.mirrorLabel;
+      document.getElementById("mirrorDesc").textContent = t.mirrorDesc;
+      document.getElementById("guideLabel").textContent = t.guideLabel;
+      document.getElementById("guideDesc").textContent = t.guideDesc;
+      document.getElementById("saveBtnText").textContent = t.saveBtn;
+    }
+
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
+        if (!raw) {
+          applyLanguage(speechLangEl.value);
+          return;
+        }
         const s = JSON.parse(raw);
         if (s.speechLang) speechLangEl.value = s.speechLang;
         if (typeof s.mirrorVideo === "boolean") mirrorVideoEl.checked = s.mirrorVideo;
         if (typeof s.showGuide === "boolean") showGuideEl.checked = s.showGuide;
+        applyLanguage(speechLangEl.value);
       } catch (e) {
-        console.warn("Failed to read settings:", e);
+        console.warn("读取设置失败:", e);
+        applyLanguage(speechLangEl.value);
       }
     }
 
@@ -331,6 +405,13 @@
     function closeModal() {
       modal.classList.remove("open");
     }
+
+    loadSettings();
+
+    speechLangEl.addEventListener("change", () => {
+      applyLanguage(speechLangEl.value);
+      savedTip.textContent = "";
+    });
 
     openBtn.addEventListener("click", openModal);
     closeBtn.addEventListener("click", closeModal);
@@ -345,7 +426,9 @@
         showGuide: showGuideEl.checked
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-      savedTip.textContent = "Settings saved!";
+      applyLanguage(settings.speechLang);
+      const t = I18N[settings.speechLang] || I18N["zh-CN"];
+      savedTip.textContent = t.savedTip;
       setTimeout(closeModal, 600);
     });
   </script>
