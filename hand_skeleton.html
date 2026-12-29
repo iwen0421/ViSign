@@ -706,7 +706,8 @@
     };
 
     function dist(a, b) {
-      return Math.hypot(a.x - b.x, a.y - b.y);
+      const dz = (a.z || 0) - (b.z || 0);
+      return Math.hypot(a.x - b.x, a.y - b.y, dz);
     }
 
     function getFingerStates(lm) {
@@ -780,6 +781,7 @@
     }
 
     function isSignG(lm) {
+      const palmScale = dist(lm[0], lm[9]) || 0.1;
       const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
       const indexSpanX = (lm[8].x - lm[5].x) * dirX;
       const indexSpanY = Math.abs(lm[8].y - lm[5].y);
@@ -789,12 +791,12 @@
       const ringSpanX = (lm[16].x - lm[13].x) * dirX;
       const pinkySpanX = (lm[20].x - lm[17].x) * dirX;
 
-      const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4;
-      const thumbHorizontal = thumbSpanX > 0.05;
+      const indexHorizontal = indexSpanX > palmScale * 0.32 && indexSpanX > indexSpanY * 1.15;
+      const thumbHorizontal = thumbSpanX > palmScale * 0.14;
       const othersNotExtendedAhead =
-        middleSpanX <= indexSpanX + 0.03 &&
-        ringSpanX < indexSpanX + 0.01 &&
-        pinkySpanX < indexSpanX - 0.01;
+        middleSpanX <= indexSpanX + palmScale * 0.18 &&
+        ringSpanX <= indexSpanX + palmScale * 0.12 &&
+        pinkySpanX <= indexSpanX + palmScale * 0.08;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
     }
@@ -803,17 +805,18 @@
       const palmScale = dist(lm[0], lm[9]) || 0.1;
       const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
       const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
-      const tipsClustered =
-        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale) < 0.2;
-      const fingersCurledTowardThumb =
-        dist(lm[8], lm[4]) / palmScale < 0.2 &&
-        dist(lm[12], lm[4]) / palmScale < 0.28;
+      const tipsSpread =
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale);
+
+      const closeCount = [lm[8], lm[12], lm[16], lm[20]].filter(
+        tip => dist(tip, lm[4]) / palmScale < 0.65
+      ).length;
 
       return (
-        thumbToIndex < 0.2 &&
-        thumbToMiddle < 0.3 &&
-        tipsClustered &&
-        fingersCurledTowardThumb
+        thumbToIndex < 0.42 &&
+        thumbToMiddle < 0.62 &&
+        tipsSpread < 0.38 &&
+        closeCount >= 2
       );
     }
 
