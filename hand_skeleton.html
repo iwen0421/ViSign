@@ -781,6 +781,13 @@
     }
 
     function isSignG(lm) {
+      // 弯曲成 O 的指尖（8, 12, 16, 20）聚拢向拇指尖（4），避免误判为 G
+      const fingerTips = [lm[8], lm[12], lm[16], lm[20]];
+      const tipsClusteredToThumb = fingerTips.every(tip => dist(tip, lm[4]) < 0.055);
+      if (tipsClusteredToThumb) {
+        return false;
+      }
+
       const dirX = Math.sign(lm[8].x - lm[5].x) || 1;
       const indexSpanX = (lm[8].x - lm[5].x) * dirX;
       const indexSpanY = Math.abs(lm[8].y - lm[5].y);
@@ -790,39 +797,30 @@
       const ringSpanX = (lm[16].x - lm[13].x) * dirX;
       const pinkySpanX = (lm[20].x - lm[17].x) * dirX;
 
-      // 区分向侧前方伸直的 G 与指尖向内弯拢成圆弧的 O
-      const indexChord = dist(lm[8], lm[5]);
-      const indexPath = dist(lm[5], lm[6]) + dist(lm[6], lm[7]) + dist(lm[7], lm[8]);
-      const indexStraightEnough = indexPath > 0 && indexChord / indexPath > 0.76;
-
-      const indexHorizontal = indexSpanX > 0.1 && indexSpanX > indexSpanY * 1.4 && indexStraightEnough;
-      const thumbHorizontal = thumbSpanX > 0.05;
+      const indexHorizontal = indexSpanX > 0.12 && indexSpanX > indexSpanY * 1.5;
+      const thumbHorizontal = thumbSpanX > 0.06;
       const othersNotExtendedAhead =
-        middleSpanX <= indexSpanX + 0.04 &&
-        ringSpanX <= indexSpanX + 0.03 &&
-        pinkySpanX <= indexSpanX + 0.02;
+        middleSpanX <= indexSpanX + 0.02 &&
+        ringSpanX < indexSpanX &&
+        pinkySpanX < indexSpanX - 0.01;
 
       return indexHorizontal && thumbHorizontal && othersNotExtendedAhead;
     }
 
     function isSignO(lm) {
-      const thumbIndexTipGap = dist(lm[4], lm[8]);
       const palmScale = dist(lm[0], lm[9]) || 0.1;
-      const tipsClosed = thumbIndexTipGap < palmScale * 0.42;
+      const thumbToIndex = dist(lm[4], lm[8]) / palmScale;
+      const thumbToMiddle = dist(lm[4], lm[12]) / palmScale;
+      const tipsSpread =
+        (dist(lm[8], lm[12]) + dist(lm[12], lm[16]) + dist(lm[16], lm[20])) / (3 * palmScale);
+      const indexCurled = dist(lm[8], lm[5]) < dist(lm[6], lm[5]) * 1.05;
 
-      const fingers = [
-        [5, 6, 8],
-        [9, 10, 12],
-        [13, 14, 16],
-        [17, 18, 20]
-      ];
-      const curvedCount = fingers.filter(([mcp, pip, tip]) => {
-        const chord = dist(lm[tip], lm[mcp]);
-        const path = dist(lm[mcp], lm[pip]) + dist(lm[pip], lm[tip]);
-        return path > 0 && chord / path < 0.85;
-      }).length;
-
-      return tipsClosed && curvedCount >= 3;
+      return (
+        thumbToIndex < 0.36 &&
+        thumbToMiddle < 0.45 &&
+        tipsSpread < 0.24 &&
+        indexCurled
+      );
     }
 
     function classifySign(lm, f) {
