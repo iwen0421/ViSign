@@ -8,16 +8,35 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
-      color: #e2e8f0;
+      color: #f8fafc;
       padding: 16px;
+    }
+    .top {
+      max-width: 1240px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .top h2 { margin: 0; font-size: 18px; }
+    .top a {
+      color: #f8fafc;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
     }
     .grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 16px;
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
     }
     .card {
@@ -26,14 +45,14 @@
       border-radius: 12px;
       padding: 14px;
     }
-    h2 { margin: 0 0 10px; font-size: 16px; }
     .video-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #090d16;
+      background: #000;
       border-radius: 10px;
       overflow: hidden;
+      border: 2px solid #334155;
     }
     video, canvas {
       position: absolute;
@@ -46,7 +65,7 @@
     .status {
       margin-top: 8px;
       font-size: 13px;
-      color: #94a3b8;
+      color: #cbd5e1;
     }
     .labels {
       display: grid;
@@ -59,20 +78,20 @@
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
-      color: #e2e8f0;
+      color: #f8fafc;
       cursor: pointer;
       font-size: 13px;
     }
     .lbl-btn.active {
-      background: #2563eb;
-      border-color: #60a5fa;
+      background: #0284c7;
+      border-color: #38bdf8;
       font-weight: 700;
     }
     .row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     button.act {
       padding: 9px 14px;
@@ -83,73 +102,87 @@
       cursor: pointer;
       font-size: 13px;
     }
-    button.act.primary { background: #16a34a; }
-    button.act.train { background: #7c3aed; }
+    button.act:hover:not(:disabled) { background: #475569; }
+    button.act.primary { background: #10b981; color: #052e16; font-weight: 600; }
+    button.act.primary:hover:not(:disabled) { background: #059669; color: #fff; }
+    button.act.train { background: #7c3aed; font-weight: 600; }
+    button.act.train:hover:not(:disabled) { background: #6d28d9; }
     button.act.warn { background: #b91c1c; }
+    button.act.warn:hover:not(:disabled) { background: #991b1b; }
     button.act:disabled { opacity: 0.45; cursor: not-allowed; }
     .metrics {
       background: #0f172a;
+      border: 1px solid #334155;
       border-radius: 8px;
-      padding: 10px;
+      padding: 10px 12px;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
       white-space: pre-line;
+      color: #e2e8f0;
     }
-    .hint {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-    @media (max-width: 900px) {
+    @media (max-width: 860px) {
       .grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div class="top">
+    <h2>ViSign 24 静态字母样本采集与训练（不含 J / Z）</h2>
+    <a href="./hand_skeleton.html">← 返回识别页</a>
+  </div>
+
   <div class="grid">
     <div class="card">
-      <h2>摄像头与 21 关键点预览（仅 24 静态字母，不含 J/Z）</h2>
       <div class="video-wrap">
         <video id="video" playsinline autoplay muted></video>
-        <canvas id="overlay"></canvas>
+        <canvas id="canvas"></canvas>
       </div>
-      <div class="status" id="camStatus">正在初始化摄像头与手部追踪...</div>
-      <div class="hint">
-        提示：请确保通过本地 HTTP 服务访问（如 <code>http://localhost:8000/train_studio.html</code>）。若页面未加载出关键点模型，请检查下方 <code>initHandTracker()</code> 与你项目中 MediaPipe 依赖是否一致。
-      </div>
+      <div class="status" id="status">正在加载手部模型...</div>
     </div>
 
     <div class="card">
-      <h2>1. 选择字母并采集样本</h2>
+      <div style="font-size:14px; font-weight:600;">1. 选择字母并采集样本</div>
       <div class="labels" id="labelGrid"></div>
 
       <div class="row">
         <button class="act primary" id="btnCaptureOne" disabled>采集当前帧 (+1)</button>
         <button class="act" id="btnBurst5" disabled>连采 5 帧 (+5)</button>
         <button class="act warn" id="btnClearCurrent">清空当前字母</button>
-        <button class="act warn" id="btnClearAll">清空全部样本</button>
+        <button class="act warn" id="btnClearAll">清空全部</button>
       </div>
 
-      <h2>2. 浏览器端训练 MLP 与导出权重</h2>
-      <div class="row">
+      <div style="font-size:14px; font-weight:600; margin-top:8px;">2. 浏览器端训练 MLP 与导出权重</div>
+      <div class="row" style="margin-top:8px;">
         <button class="act train" id="btnTrain">开始训练 MLP</button>
-        <button class="act" id="btnExportWeights" disabled>下载 sign_model_weights.json</button>
+        <button class="act primary" id="btnExportWeights" disabled>下载 sign_model_weights.json</button>
         <button class="act" id="btnExportDataset" disabled>下载 visign_landmarks_dataset.json</button>
       </div>
 
       <div class="metrics" id="logBox">当前样本数: 0 条
-状态: 等待采集样本（建议每个字母至少 15~30 条，换角度/距离采集）</div>
+状态: 请把手伸入摄像头画面，选好字母后点击“采集当前帧”。</div>
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import {
+      HandLandmarker,
+      FilesetResolver
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
     const STATIC_24_CLASSES = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].filter(c => c !== "J" && c !== "Z");
+    const CONNECTIONS = [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+      [0, 5], [5, 6], [6, 7], [7, 8],
+      [5, 9], [9, 10], [10, 11], [11, 12],
+      [9, 13], [13, 14], [14, 15], [15, 16],
+      [13, 17], [17, 18], [18, 19], [19, 20],
+      [0, 17]
+    ];
 
     const videoEl = document.getElementById("video");
-    const canvasEl = document.getElementById("overlay");
+    const canvasEl = document.getElementById("canvas");
     const ctx = canvasEl.getContext("2d");
-    const camStatusEl = document.getElementById("camStatus");
+    const statusEl = document.getElementById("status");
     const labelGridEl = document.getElementById("labelGrid");
     const logBoxEl = document.getElementById("logBox");
 
@@ -161,9 +194,10 @@
     const btnExportWeights = document.getElementById("btnExportWeights");
     const btnExportDataset = document.getElementById("btnExportDataset");
 
+    let videoLandmarker = null;
     let currentLabel = STATIC_24_CLASSES[0];
     let latestFeatures63 = null;
-    let samples = []; // { label, features63 }
+    let samples = [];
     let trainedPayload = null;
 
     function renderLabels() {
@@ -181,52 +215,70 @@
       });
     }
 
-    function updateCaptureButtons() {
+    function updateButtons() {
       const hasHand = Array.isArray(latestFeatures63) && latestFeatures63.length === 63;
       btnCaptureOne.disabled = !hasHand;
       btnBurst5.disabled = !hasHand;
       btnExportDataset.disabled = samples.length === 0;
     }
 
-    function appendLog(line) {
-      logBoxEl.textContent = `当前样本数: ${samples.length} 条\n${line}`;
+    function setLog(msg) {
+      logBoxEl.textContent = `当前样本数: ${samples.length} 条\n${msg}`;
     }
 
-    function captureOne() {
+    function landmarksToFeatures63(lm) {
+      const feats = [];
+      for (const p of lm) {
+        feats.push(p.x, p.y, p.z || 0);
+      }
+      return feats;
+    }
+
+    function drawHands(hands) {
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      ctx.clearRect(0, 0, w, h);
+      for (const hand of hands) {
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 3;
+        for (const [a, b] of CONNECTIONS) {
+          ctx.beginPath();
+          ctx.moveTo(hand[a].x * w, hand[a].y * h);
+          ctx.lineTo(hand[b].x * w, hand[b].y * h);
+          ctx.stroke();
+        }
+        for (let i = 0; i < hand.length; i++) {
+          ctx.beginPath();
+          ctx.arc(hand[i].x * w, hand[i].y * h, i === 0 ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = i % 4 === 0 ? "#ef4444" : "#38bdf8";
+          ctx.fill();
+        }
+      }
+    }
+
+    btnCaptureOne.onclick = () => {
       if (!latestFeatures63) return;
-      samples.push({
-        label: currentLabel,
-        features63: latestFeatures63.slice()
-      });
+      samples.push({ label: currentLabel, features63: latestFeatures63.slice() });
       renderLabels();
-      updateCaptureButtons();
-      appendLog(`已采集 [${currentLabel}] 1 条，当前该字母共 ${samples.filter(s => s.label === currentLabel).length} 条。`);
-    }
+      updateButtons();
+      setLog(`已采集 [${currentLabel}] 1 条（该字母共 ${samples.filter(s => s.label === currentLabel).length} 条）。`);
+    };
 
-    function captureBurst(n = 5) {
+    btnBurst5.onclick = () => {
       if (!latestFeatures63) return;
-      let added = 0;
-      for (let i = 0; i < n; i++) {
-        if (!latestFeatures63) break;
-        samples.push({
-          label: currentLabel,
-          features63: latestFeatures63.slice()
-        });
-        added++;
+      for (let i = 0; i < 5; i++) {
+        samples.push({ label: currentLabel, features63: latestFeatures63.slice() });
       }
       renderLabels();
-      updateCaptureButtons();
-      appendLog(`已连采 [${currentLabel}] ${added} 条，当前该字母共 ${samples.filter(s => s.label === currentLabel).length} 条。`);
-    }
-
-    btnCaptureOne.onclick = captureOne;
-    btnBurst5.onclick = () => captureBurst(5);
+      updateButtons();
+      setLog(`已连采 [${currentLabel}] 5 条（该字母共 ${samples.filter(s => s.label === currentLabel).length} 条）。`);
+    };
 
     btnClearCurrent.onclick = () => {
       samples = samples.filter(s => s.label !== currentLabel);
       renderLabels();
-      updateCaptureButtons();
-      appendLog(`已清空 [${currentLabel}] 的样本。`);
+      updateButtons();
+      setLog(`已清空 [${currentLabel}] 的样本。`);
     };
 
     btnClearAll.onclick = () => {
@@ -234,12 +286,12 @@
       trainedPayload = null;
       btnExportWeights.disabled = true;
       renderLabels();
-      updateCaptureButtons();
-      appendLog("状态: 已清空全部样本。");
+      updateButtons();
+      setLog("状态: 已清空全部样本。");
     };
 
-    function downloadJson(filename, obj) {
-      const blob = new Blob([JSON.stringify(obj)], { type: "application/json" });
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -250,23 +302,22 @@
 
     btnExportDataset.onclick = () => {
       downloadJson("visign_landmarks_dataset.json", samples);
-      appendLog(`已下载 visign_landmarks_dataset.json（共 ${samples.length} 条），可放入 ViSign 目录。`);
+      setLog(`已下载 visign_landmarks_dataset.json（共 ${samples.length} 条）。`);
     };
 
     btnExportWeights.onclick = () => {
       if (!trainedPayload) return;
       downloadJson("sign_model_weights.json", trainedPayload);
-      appendLog("已下载 sign_model_weights.json，请放入 ViSign 根目录覆盖旧权重并刷新识别页。");
+      setLog("已下载 sign_model_weights.json！请把它放进 ViSign 文件夹覆盖旧文件，再刷新 hand_skeleton.html。");
     };
 
-    // 纯 JS 轻量 MLP 训练（对齐 train_model.py 导出格式）
     btnTrain.onclick = () => {
       const valid = samples.filter(
         s => STATIC_24_CLASSES.includes(s.label) && Array.isArray(s.features63) && s.features63.length === 63
       );
       const classes = STATIC_24_CLASSES.filter(c => valid.some(s => s.label === c));
       if (classes.length < 2 || valid.length < 10) {
-        appendLog("样本不足：请至少采集 2 个以上字母、合计 10 条以上样本后再训练。");
+        setLog("样本不足：请至少采集 2 个以上字母、合计 10 条以上样本再训练。");
         return;
       }
 
@@ -274,7 +325,6 @@
       const X = valid.map(s => s.features63);
       const y = valid.map(s => clsToIdx[s.label]);
 
-      // 划分训练/验证集（80% / 20%）
       const idxArr = X.map((_, i) => i);
       for (let i = idxArr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -311,7 +361,7 @@
 
       const hidden = 128;
       const numCls = classes.length;
-      const randn = s => ((Math.random() * 2 - 1) * s);
+      const randn = s => (Math.random() * 2 - 1) * s;
       let W1 = Array.from({ length: dim }, () => Array.from({ length: hidden }, () => randn(Math.sqrt(2 / dim))));
       let b1 = new Array(hidden).fill(0);
       let W2 = Array.from({ length: hidden }, () => Array.from({ length: numCls }, () => randn(Math.sqrt(2 / hidden))));
@@ -330,7 +380,6 @@
           const x = Xtr[i];
           const target = ytr[i];
 
-          // 前向
           const z1 = new Array(hidden);
           const h1 = new Array(hidden);
           for (let j = 0; j < hidden; j++) {
@@ -357,7 +406,6 @@
           }
           for (let k = 0; k < numCls; k++) probs[k] /= expSum;
 
-          // 反向
           const dLogits = probs.map((p, k) => p - (k === target ? 1 : 0));
           const dh1 = new Array(hidden).fill(0);
           for (let j = 0; j < hidden; j++) {
@@ -409,57 +457,65 @@
         biases: [b1, b2]
       };
       btnExportWeights.disabled = false;
-      appendLog(
-        `训练完成！类别(${classes.length}): ${classes.join(",")}\n` +
+      setLog(
+        `训练完成！类别(${classes.length}): ${classes.join(", ")}\n` +
         `验证集准确率: ${(valAcc * 100).toFixed(1)}%（共 ${valid.length} 条有效样本）\n` +
-        `现在可以点击“下载 sign_model_weights.json”。`
+        `点击“下载 sign_model_weights.json”即可导出。`
       );
     };
 
-    function drawLandmarks(landmarks) {
-      canvasEl.width = videoEl.clientWidth || 640;
-      canvasEl.height = videoEl.clientHeight || 480;
-      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-      if (!landmarks) return;
-      ctx.fillStyle = "#38bdf8";
-      for (const pt of landmarks) {
-        ctx.beginPath();
-        ctx.arc(pt.x * canvasEl.width, pt.y * canvasEl.height, 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 简单摄像头启动（手部关键点检测可按你现有 hand_skeleton.html 的方案接入）
-    async function initCamera() {
+    async function init() {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+        statusEl.textContent = "正在加载 WASM 运行时...";
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        statusEl.textContent = "正在初始化手部模型...";
+        videoLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "CPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 1
+        });
+
+        statusEl.textContent = "正在开启摄像头...";
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480 },
+          audio: false
+        });
         videoEl.srcObject = stream;
-        camStatusEl.textContent = "摄像头已开启；若未自动画关键点，请把你现有 hand_skeleton.html 的手部检测回调连到 setLatestLandmarks(landmarks)。";
+        await videoEl.play();
+
+        canvasEl.width = videoEl.videoWidth || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
+        statusEl.textContent = "已就绪 — 把手伸入画面即可看到红蓝关键点并采集";
+
+        let lastVideoTime = -1;
+        function loop() {
+          if (videoEl.currentTime !== lastVideoTime && videoLandmarker) {
+            lastVideoTime = videoEl.currentTime;
+            const now = performance.now();
+            const results = videoLandmarker.detectForVideo(videoEl, now);
+            const hands = results.landmarks || [];
+            drawHands(hands);
+            latestFeatures63 = hands.length > 0 ? landmarksToFeatures63(hands[0]) : null;
+            updateButtons();
+          }
+          requestAnimationFrame(loop);
+        }
+        loop();
       } catch (err) {
-        camStatusEl.textContent = "摄像头开启失败: " + err.message;
+        statusEl.textContent = "初始化失败: " + (err && err.message ? err.message : err);
       }
     }
-
-    // 外部或 MediaPipe 回调可调用此函数更新 21 点并启用采集
-    window.setLatestLandmarks = function(landmarks) {
-      if (!landmarks || landmarks.length !== 21) {
-        latestFeatures63 = null;
-        drawLandmarks(null);
-        updateCaptureButtons();
-        return;
-      }
-      const feats = [];
-      for (const p of landmarks) {
-        feats.push(p.x, p.y, p.z ?? 0);
-      }
-      latestFeatures63 = feats;
-      drawLandmarks(landmarks);
-      updateCaptureButtons();
-    };
 
     renderLabels();
-    updateCaptureButtons();
-    initCamera();
+    updateButtons();
+    init();
   </script>
 </body>
 </html>
