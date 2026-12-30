@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViSign 24字母样本采集与训练工作台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090d16;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .labels {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .lbl-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .lbl-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      font-weight: 700;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button.act {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #334155;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.act.primary { background: #16a34a; }
+    button.act.train { background: #7c3aed; }
+    button.act.warn { background: #b91c1c; }
+    button.act:disabled { opacity: 0.45; cursor: not-allowed; }
+    .metrics {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card">
+      <h2>摄像头与 21 关键点预览（仅 24 静态字母，不含 J/Z）</h2>
+      <div class="video-wrap">
+        <video id="video" playsinline autoplay muted></video>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="status" id="camStatus">正在初始化摄像头与手部追踪...</div>
+      <div class="hint">
+        提示：请确保通过本地 HTTP 服务访问（如 <code>http://localhost:8000/train_studio.html</code>）。若页面未加载出关键点模型，请检查下方 <code>initHandTracker()</code> 与你项目中 MediaPipe 依赖是否一致。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. 选择字母并采集样本</h2>
+      <div class="labels" id="labelGrid"></div>
+
+      <div class="row">
+        <button class="act primary" id="btnCaptureOne" disabled>采集当前帧 (+1)</button>
+        <button class="act" id="btnBurst5" disabled>连采 5 帧 (+5)</button>
+        <button class="act warn" id="btnClearCurrent">清空当前字母</button>
+        <button class="act warn" id="btnClearAll">清空全部样本</button>
+      </div>
+
+      <h2>2. 浏览器端训练 MLP 与导出权重</h2>
+      <div class="row">
+        <button class="act train" id="btnTrain">开始训练 MLP</button>
+        <button class="act" id="btnExportWeights" disabled>下载 sign_model_weights.json</button>
+        <button class="act" id="btnExportDataset" disabled>下载 visign_landmarks_dataset.json</button>
+      </div>
+
+      <div class="metrics" id="logBox">当前样本数: 0 条
+状态: 等待采集样本（建议每个字母至少 15~30 条，换角度/距离采集）</div>
+    </div>
+  </div>
+
+  <script>
+    const STATIC_24_CLASSES = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].filter(c => c !== "J" && c !== "Z");
+
+    const videoEl = document.getElementById("video");
+    const canvasEl = document.getElementById("overlay");
+    const ctx = canvasEl.getContext("2d");
+    const camStatusEl = document.getElementById("camStatus");
+    const labelGridEl = document.getElementById("labelGrid");
+    const logBoxEl = document.getElementById("logBox");
+
+    const btnCaptureOne = document.getElementById("btnCaptureOne");
+    const btnBurst5 = document.getElementById("btnBurst5");
+    const btnClearCurrent = document.getElementById("btnClearCurrent");
+    const btnClearAll = document.getElementById("btnClearAll");
+    const btnTrain = document.getElementById("btnTrain");
+    const btnExportWeights = document.getElementById("btnExportWeights");
+    const btnExportDataset = document.getElementById("btnExportDataset");
+
+    let currentLabel = STATIC_24_CLASSES[0];
+    let latestFeatures63 = null;
+    let samples = []; // { label, features63 }
+    let trainedPayload = null;
+
+    function renderLabels() {
+      labelGridEl.innerHTML = "";
+      STATIC_24_CLASSES.forEach(cls => {
+        const count = samples.filter(s => s.label === cls).length;
+        const btn = document.createElement("button");
+        btn.className = "lbl-btn" + (cls === currentLabel ? " active" : "");
+        btn.textContent = `${cls} (${count})`;
+        btn.onclick = () => {
+          currentLabel = cls;
+          renderLabels();
+        };
+        labelGridEl.appendChild(btn);
+      });
+    }
+
+    function updateCaptureButtons() {
+      const hasHand = Array.isArray(latestFeatures63) && latestFeatures63.length === 63;
+      btnCaptureOne.disabled = !hasHand;
+      btnBurst5.disabled = !hasHand;
+      btnExportDataset.disabled = samples.length === 0;
+    }
+
+    function appendLog(line) {
+      logBoxEl.textContent = `当前样本数: ${samples.length} 条\n${line}`;
+    }
+
+    function captureOne() {
+      if (!latestFeatures63) return;
+      samples.push({
+        label: currentLabel,
+        features63: latestFeatures63.slice()
+      });
+      renderLabels();
+      updateCaptureButtons();
+      appendLog(`已采集 [${currentLabel}] 1 条，当前该字母共 ${samples.filter(s => s.label === currentLabel).length} 条。`);
+    }
+
+    function captureBurst(n = 5) {
+      if (!latestFeatures63) return;
+      let added = 0;
+      for (let i = 0; i < n; i++) {
+        if (!latestFeatures63) break;
+        samples.push({
+          label: currentLabel,
+          features63: latestFeatures63.slice()
+        });
+        added++;
+      }
+      renderLabels();
+      updateCaptureButtons();
+      appendLog(`已连采 [${currentLabel}] ${added} 条，当前该字母共 ${samples.filter(s => s.label === currentLabel).length} 条。`);
+    }
+
+    btnCaptureOne.onclick = captureOne;
+    btnBurst5.onclick = () => captureBurst(5);
+
+    btnClearCurrent.onclick = () => {
+      samples = samples.filter(s => s.label !== currentLabel);
+      renderLabels();
+      updateCaptureButtons();
+      appendLog(`已清空 [${currentLabel}] 的样本。`);
+    };
+
+    btnClearAll.onclick = () => {
+      samples = [];
+      trainedPayload = null;
+      btnExportWeights.disabled = true;
+      renderLabels();
+      updateCaptureButtons();
+      appendLog("状态: 已清空全部样本。");
+    };
+
+    function downloadJson(filename, obj) {
+      const blob = new Blob([JSON.stringify(obj)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    btnExportDataset.onclick = () => {
+      downloadJson("visign_landmarks_dataset.json", samples);
+      appendLog(`已下载 visign_landmarks_dataset.json（共 ${samples.length} 条），可放入 ViSign 目录。`);
+    };
+
+    btnExportWeights.onclick = () => {
+      if (!trainedPayload) return;
+      downloadJson("sign_model_weights.json", trainedPayload);
+      appendLog("已下载 sign_model_weights.json，请放入 ViSign 根目录覆盖旧权重并刷新识别页。");
+    };
+
+    // 纯 JS 轻量 MLP 训练（对齐 train_model.py 导出格式）
+    btnTrain.onclick = () => {
+      const valid = samples.filter(
+        s => STATIC_24_CLASSES.includes(s.label) && Array.isArray(s.features63) && s.features63.length === 63
+      );
+      const classes = STATIC_24_CLASSES.filter(c => valid.some(s => s.label === c));
+      if (classes.length < 2 || valid.length < 10) {
+        appendLog("样本不足：请至少采集 2 个以上字母、合计 10 条以上样本后再训练。");
+        return;
+      }
+
+      const clsToIdx = Object.fromEntries(classes.map((c, i) => [c, i]));
+      const X = valid.map(s => s.features63);
+      const y = valid.map(s => clsToIdx[s.label]);
+
+      // 划分训练/验证集（80% / 20%）
+      const idxArr = X.map((_, i) => i);
+      for (let i = idxArr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idxArr[i], idxArr[j]] = [idxArr[j], idxArr[i]];
+      }
+      const valCount = Math.max(1, Math.min(idxArr.length - 1, Math.round(idxArr.length * 0.2)));
+      const valIdx = idxArr.slice(0, valCount);
+      const trainIdx = idxArr.slice(valCount);
+
+      const XtrRaw = trainIdx.map(i => X[i]);
+      const ytr = trainIdx.map(i => y[i]);
+      const XvaRaw = valIdx.map(i => X[i]);
+      const yva = valIdx.map(i => y[i]);
+
+      const dim = 63;
+      const mean = new Array(dim).fill(0);
+      const scale = new Array(dim).fill(1);
+      for (let d = 0; d < dim; d++) {
+        let sum = 0;
+        for (const row of XtrRaw) sum += row[d];
+        mean[d] = sum / XtrRaw.length;
+        let varSum = 0;
+        for (const row of XtrRaw) {
+          const diff = row[d] - mean[d];
+          varSum += diff * diff;
+        }
+        const std = Math.sqrt(varSum / Math.max(1, XtrRaw.length));
+        scale[d] = std < 1e-6 ? 1.0 : std;
+      }
+
+      const normRow = row => row.map((v, d) => (v - mean[d]) / scale[d]);
+      const Xtr = XtrRaw.map(normRow);
+      const Xva = XvaRaw.map(normRow);
+
+      const hidden = 128;
+      const numCls = classes.length;
+      const randn = s => ((Math.random() * 2 - 1) * s);
+      let W1 = Array.from({ length: dim }, () => Array.from({ length: hidden }, () => randn(Math.sqrt(2 / dim))));
+      let b1 = new Array(hidden).fill(0);
+      let W2 = Array.from({ length: hidden }, () => Array.from({ length: numCls }, () => randn(Math.sqrt(2 / hidden))));
+      let b2 = new Array(numCls).fill(0);
+
+      const lr = 0.02;
+      const epochs = 60;
+
+      for (let ep = 0; ep < epochs; ep++) {
+        const order = Xtr.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        for (const i of order) {
+          const x = Xtr[i];
+          const target = ytr[i];
+
+          // 前向
+          const z1 = new Array(hidden);
+          const h1 = new Array(hidden);
+          for (let j = 0; j < hidden; j++) {
+            let acc = b1[j];
+            for (let d = 0; d < dim; d++) acc += x[d] * W1[d][j];
+            z1[j] = acc;
+            h1[j] = acc > 0 ? acc : 0;
+          }
+
+          const logits = new Array(numCls);
+          let maxLogit = -Infinity;
+          for (let k = 0; k < numCls; k++) {
+            let acc = b2[k];
+            for (let j = 0; j < hidden; j++) acc += h1[j] * W2[j][k];
+            logits[k] = acc;
+            if (acc > maxLogit) maxLogit = acc;
+          }
+
+          let expSum = 0;
+          const probs = new Array(numCls);
+          for (let k = 0; k < numCls; k++) {
+            probs[k] = Math.exp(logits[k] - maxLogit);
+            expSum += probs[k];
+          }
+          for (let k = 0; k < numCls; k++) probs[k] /= expSum;
+
+          // 反向
+          const dLogits = probs.map((p, k) => p - (k === target ? 1 : 0));
+          const dh1 = new Array(hidden).fill(0);
+          for (let j = 0; j < hidden; j++) {
+            for (let k = 0; k < numCls; k++) {
+              W2[j][k] -= lr * h1[j] * dLogits[k];
+              dh1[j] += dLogits[k] * W2[j][k];
+            }
+          }
+          for (let k = 0; k < numCls; k++) b2[k] -= lr * dLogits[k];
+
+          for (let j = 0; j < hidden; j++) {
+            const dz1 = z1[j] > 0 ? dh1[j] : 0;
+            for (let d = 0; d < dim; d++) {
+              W1[d][j] -= lr * x[d] * dz1;
+            }
+            b1[j] -= lr * dz1;
+          }
+        }
+      }
+
+      let correct = 0;
+      for (let i = 0; i < Xva.length; i++) {
+        const h1 = new Array(hidden).fill(0);
+        for (let j = 0; j < hidden; j++) {
+          let acc = b1[j];
+          for (let d = 0; d < dim; d++) acc += Xva[i][d] * W1[d][j];
+          h1[j] = acc > 0 ? acc : 0;
+        }
+        let bestK = 0;
+        let bestVal = -Infinity;
+        for (let k = 0; k < numCls; k++) {
+          let acc = b2[k];
+          for (let j = 0; j < hidden; j++) acc += h1[j] * W2[j][k];
+          if (acc > bestVal) {
+            bestVal = acc;
+            bestK = k;
+          }
+        }
+        if (bestK === yva[i]) correct++;
+      }
+
+      const valAcc = Xva.length ? (correct / Xva.length) : 0;
+      trainedPayload = {
+        type: "mlp_relu",
+        classes,
+        scaler_mean: mean,
+        scaler_scale: scale,
+        weights: [W1, W2],
+        biases: [b1, b2]
+      };
+      btnExportWeights.disabled = false;
+      appendLog(
+        `训练完成！类别(${classes.length}): ${classes.join(",")}\n` +
+        `验证集准确率: ${(valAcc * 100).toFixed(1)}%（共 ${valid.length} 条有效样本）\n` +
+        `现在可以点击“下载 sign_model_weights.json”。`
+      );
+    };
+
+    function drawLandmarks(landmarks) {
+      canvasEl.width = videoEl.clientWidth || 640;
+      canvasEl.height = videoEl.clientHeight || 480;
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      if (!landmarks) return;
+      ctx.fillStyle = "#38bdf8";
+      for (const pt of landmarks) {
+        ctx.beginPath();
+        ctx.arc(pt.x * canvasEl.width, pt.y * canvasEl.height, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 简单摄像头启动（手部关键点检测可按你现有 hand_skeleton.html 的方案接入）
+    async function initCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+        videoEl.srcObject = stream;
+        camStatusEl.textContent = "摄像头已开启；若未自动画关键点，请把你现有 hand_skeleton.html 的手部检测回调连到 setLatestLandmarks(landmarks)。";
+      } catch (err) {
+        camStatusEl.textContent = "摄像头开启失败: " + err.message;
+      }
+    }
+
+    // 外部或 MediaPipe 回调可调用此函数更新 21 点并启用采集
+    window.setLatestLandmarks = function(landmarks) {
+      if (!landmarks || landmarks.length !== 21) {
+        latestFeatures63 = null;
+        drawLandmarks(null);
+        updateCaptureButtons();
+        return;
+      }
+      const feats = [];
+      for (const p of landmarks) {
+        feats.push(p.x, p.y, p.z ?? 0);
+      }
+      latestFeatures63 = feats;
+      drawLandmarks(landmarks);
+      updateCaptureButtons();
+    };
+
+    renderLabels();
+    updateCaptureButtons();
+    initCamera();
+  </script>
+</body>
+</html>
