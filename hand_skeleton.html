@@ -150,6 +150,11 @@
       min-width: 56px;
       text-align: center;
     }
+    .conf-badge {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-left: 6px;
+    }
     .fingers { font-size: 13px; color: #94a3b8; }
     .text-box {
       width: 100%;
@@ -313,7 +318,11 @@
 
     <div class="panel">
       <div class="row">
-        <div><span id="currentSignLabel">当前识别</span>：<span id="currentSign" class="badge">-</span></div>
+        <div>
+          <span id="currentSignLabel">当前识别</span>：
+          <span id="currentSign" class="badge">-</span>
+          <span id="modelConf" class="conf-badge"></span>
+        </div>
         <div id="fingersInfo" class="fingers">手指状态：等待检测手部...</div>
       </div>
 
@@ -404,6 +413,8 @@
     } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
     const STORAGE_KEY = "visign_settings_v1";
+    const MODEL_WEIGHTS_URL = "./sign_model_weights.json";
+    const MODEL_CONF_THRESHOLD = 0.55;
 
     const UI_TEXT = {
       "zh-CN": {
@@ -516,6 +527,7 @@
       }
     };
 
+    let signModel = null;
     let videoLandmarker = null;
     let imageLandmarker = null;
     let cameraActive = false;
@@ -560,6 +572,7 @@
     const panelUploadBtn = document.getElementById("panelUploadBtn");
     const imageFileInput = document.getElementById("imageFileInput");
     const currentSignEl = document.getElementById("currentSign");
+    const modelConfEl = document.getElementById("modelConf");
     const fingersInfoEl = document.getElementById("fingersInfo");
     const outputTextEl = document.getElementById("outputText");
     const hintEl = document.getElementById("hint");
@@ -705,6 +718,75 @@
       }
     };
 
+    // ===== 关键点分类模型加载与推理 =====
+    async function loadSignModel() {
+      try {
+        const res = await fetch(MODEL_WEIGHTS_URL, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.type === "mlp_relu" && Array.isArray(data.classes)) {
+          return data;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function landmarksToFeatures63(lm) {
+      // 若你的数据集是将关键点相对手腕 lm[0] 做平移归一化，可取消下面 4 行注释：
+      // const ox = lm[0].x, oy = lm[0].y, oz = lm[0].z || 0;
+      // const feats = [];
+      // for (const p of lm) feats.push(p.x - ox, p.y - oy, (p.z || 0) - oz);
+      // return feats;
+      const feats = [];
+      for (const p of lm) {
+        feats.push(p.x, p.y, p.z || 0);
+      }
+      return feats;
+    }
+
+    function softmax(logits) {
+      const maxVal = Math.max(...logits);
+      const exps = logits.map(v => Math.exp(v - maxVal));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map(v => v / sum);
+    }
+
+    function predictLandmarksModel(lm) {
+      if (!signModel) return null;
+      const raw = landmarksToFeatures63(lm);
+      if (raw.length !== 63) return null;
+
+      let vec = raw.map((val, i) => {
+        const scale = signModel.scaler_scale[i] || 1;
+        return (val - signModel.scaler_mean[i]) / scale;
+      });
+
+      const { weights, biases, classes } = signModel;
+      for (let layer = 0; layer < weights.length; layer++) {
+        const W = weights[layer];
+        const b = biases[layer];
+        const nextVec = new Array(b.length).fill(0);
+        for (let j = 0; j < b.length; j++) {
+          let sum = b[j];
+          for (let i = 0; i < vec.length; i++) {
+            sum += vec[i] * W[i][j];
+          }
+          nextVec[j] = layer === weights.length - 1 ? sum : Math.max(0, sum);
+        }
+        vec = nextVec;
+      }
+
+      const probs = softmax(vec);
+      let bestIdx = 0;
+      for (let i = 1; i < probs.length; i++) {
+        if (probs[i] > probs[bestIdx]) bestIdx = i;
+      }
+      return { label: classes[bestIdx], confidence: probs[bestIdx] };
+    }
+
+    // ===== 几何与规则分类 =====
     function dist(a, b) {
       const dz = (a.z || 0) - (b.z || 0);
       return Math.hypot(a.x - b.x, a.y - b.y, dz);
@@ -884,6 +966,22 @@
       return "-";
     }
 
+    // 融合模型与规则分类
+    function recognizeSignWithModel(lm, f) {
+      if (isThumbsUp(lm)) return { sign: "GREAT", conf: null };
+      if (isOnChest(lm)) return { sign: "MY NAME IS", conf: null };
+      if (f.thumbUp && f.indexUp && f.middleUp && f.ringUp && f.pinkyUp && lm[9].y <= 0.55) {
+        return { sign: "HELLO", conf: null };
+      }
+
+      const pred = predictLandmarksModel(lm);
+      if (pred && pred.confidence >= MODEL_CONF_THRESHOLD) {
+        return { sign: pred.label, conf: pred.confidence };
+      }
+
+      return { sign: classifySign(lm, f), conf: pred ? pred.confidence : null };
+    }
+
     function formatCommittedText(sign) {
       if (sign === "MY NAME IS") return "MY NAME IS ";
       if (sign === "HELLO" || sign === "YES" || sign === "NO" || sign === "GREAT") {
@@ -966,7 +1064,7 @@
         canvasEl.height = videoEl.videoHeight || 480;
         cameraFallbackEl.classList.remove("show");
         cameraActive = true;
-        statusEl.textContent = t.ready;
+        statusEl.textContent = signModel ? `${t.ready}（已加载模型）` : t.ready;
 
         let lastVideoTime = -1;
         function renderLoop() {
@@ -988,6 +1086,7 @@
 
               if (dynamicSign) {
                 currentSignEl.textContent = dynamicSign;
+                modelConfEl.textContent = "";
                 if (now - lastDynamicTime > 900) {
                   outputTextEl.textContent += formatCommittedText(dynamicSign);
                   lastDynamicTime = now;
@@ -996,8 +1095,9 @@
                   committedSign = false;
                 }
               } else {
-                const sign = classifySign(lm, f);
+                const { sign, conf } = recognizeSignWithModel(lm, f);
                 currentSignEl.textContent = sign;
+                modelConfEl.textContent = conf !== null ? `(${(conf * 100).toFixed(0)}%)` : "";
 
                 if (sign !== "-" && sign === holdSign) {
                   if (!committedSign && now - holdStart > 900) {
@@ -1013,6 +1113,7 @@
             } else {
               lastLandmarks = null;
               currentSignEl.textContent = "-";
+              modelConfEl.textContent = "";
               fingersInfoEl.textContent = t.waitingFingers;
               holdSign = "";
               committedSign = false;
@@ -1056,8 +1157,9 @@
           lastLandmarks = lm;
           const f = getFingerStates(lm);
           updateFingerText(f);
-          const sign = classifySign(lm, f);
+          const { sign, conf } = recognizeSignWithModel(lm, f);
           currentSignEl.textContent = sign;
+          modelConfEl.textContent = conf !== null ? `(${(conf * 100).toFixed(0)}%)` : "";
           if (sign !== "-") {
             outputTextEl.textContent += formatCommittedText(sign);
           }
@@ -1065,6 +1167,7 @@
         } else {
           lastLandmarks = null;
           currentSignEl.textContent = "-";
+          modelConfEl.textContent = "";
           fingersInfoEl.textContent = t.waitingFingers;
           statusEl.textContent = t.noHandTip;
         }
@@ -1090,6 +1193,8 @@
 
     async function init() {
       try {
+        signModel = await loadSignModel();
+
         statusEl.textContent = t.loadingRuntime;
         const vision = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
