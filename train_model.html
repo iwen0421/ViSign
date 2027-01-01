@@ -2,520 +2,210 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ViSign 24字母样本采集与训练工作台</title>
+  <title>纯网页图像手势识别原型（无 MediaPipe）</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
+    body { font-family: sans-serif; background: #111827; color: #f9fafb; padding: 20px; }
+    .wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+    .stage { position: relative; width: 480px; height: 360px; background: #000; border-radius: 10px; overflow: hidden; }
+    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .roi-box {
+      position: absolute; left: 50%; top: 50%; width: 180px; height: 180px;
+      transform: translate(-50%, -50%);
+      border: 2px dashed #34d399; border-radius: 10px; pointer-events: none;
     }
-    .top {
-      max-width: 1240px;
-      margin: 0 auto 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .top h2 { margin: 0; font-size: 18px; }
-    .top a {
-      color: #f8fafc;
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 6px 12px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 13px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 16px;
-      max-width: 1240px;
-      margin: 0 auto;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .video-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #000;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid #334155;
-    }
-    video, canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-    .status {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-    .labels {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-    .lbl-btn {
-      padding: 8px 4px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .lbl-btn.active {
-      background: #0284c7;
-      border-color: #38bdf8;
-      font-weight: 700;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    button.act {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: none;
-      background: #334155;
-      color: #fff;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    button.act:hover:not(:disabled) { background: #475569; }
-    button.act.primary { background: #10b981; color: #052e16; font-weight: 600; }
-    button.act.primary:hover:not(:disabled) { background: #059669; color: #fff; }
-    button.act.train { background: #7c3aed; font-weight: 600; }
-    button.act.train:hover:not(:disabled) { background: #6d28d9; }
-    button.act.warn { background: #b91c1c; }
-    button.act.warn:hover:not(:disabled) { background: #991b1b; }
-    button.act:disabled { opacity: 0.45; cursor: not-allowed; }
-    .metrics {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.65;
-      white-space: pre-line;
-      color: #e2e8f0;
-    }
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    button { padding: 8px 12px; margin: 4px; border: 0; border-radius: 6px; cursor: pointer; }
+    .btn-green { background: #10b981; color: #062e20; font-weight: bold; }
+    .btn-blue { background: #3b82f6; color: #fff; font-weight: bold; }
+    .panel { max-width: 420px; }
+    #pred { font-size: 28px; font-weight: bold; color: #34d399; margin: 12px 0; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h2>ViSign 24 静态字母样本采集与训练（不含 J / Z）</h2>
-    <a href="./hand_skeleton.html">← 返回识别页</a>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <div class="video-wrap">
-        <video id="video" playsinline autoplay muted></video>
-        <canvas id="canvas"></canvas>
-      </div>
-      <div class="status" id="status">正在加载手部模型...</div>
+  <h2>纯网页图像手势识别原型（TensorFlow.js CNN）</h2>
+  <div class="wrap">
+    <div class="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="roi-box"></div>
     </div>
 
-    <div class="card">
-      <div style="font-size:14px; font-weight:600;">1. 选择字母并采集样本</div>
-      <div class="labels" id="labelGrid"></div>
-
-      <div class="row">
-        <button class="act primary" id="btnCaptureOne" disabled>采集当前帧 (+1)</button>
-        <button class="act" id="btnBurst5" disabled>连采 5 帧 (+5)</button>
-        <button class="act warn" id="btnClearCurrent">清空当前字母</button>
-        <button class="act warn" id="btnClearAll">清空全部</button>
+    <div class="panel">
+      <div>先挑 3 个手势差异大的字母（如 A、B、C）各采 25–40 张：</div>
+      <div id="buttons"></div>
+      <div style="margin-top: 10px;">
+        <button class="btn-blue" id="trainBtn">开始训练 CNN</button>
+        <button class="btn-green" id="togglePredBtn">开启/停止实时识别</button>
       </div>
-
-      <div style="font-size:14px; font-weight:600; margin-top:8px;">2. 浏览器端训练 MLP 与导出权重</div>
-      <div class="row" style="margin-top:8px;">
-        <button class="act train" id="btnTrain">开始训练 MLP</button>
-        <button class="act primary" id="btnExportWeights" disabled>下载 sign_model_weights.json</button>
-        <button class="act" id="btnExportDataset" disabled>下载 visign_landmarks_dataset.json</button>
-      </div>
-
-      <div class="metrics" id="logBox">当前样本数: 0 条
-状态: 请把手伸入摄像头画面，选好字母后点击“采集当前帧”。</div>
+      <div id="status" style="margin-top: 10px; color: #9ca3af;">等待摄像头...</div>
+      <div id="pred">预测结果：-</div>
     </div>
   </div>
 
-  <script type="module">
-    import {
-      HandLandmarker,
-      FilesetResolver
-    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+  <!-- 隐藏的离屏 canvas，用于裁剪中间方框并缩放到 64x64 -->
+  <canvas id="cropCanvas" width="64" height="64" style="display:none;"></canvas>
 
-    const STATIC_24_CLASSES = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].filter(c => c !== "J" && c !== "Z");
-    const CONNECTIONS = [
-      [0, 1], [1, 2], [2, 3], [3, 4],
-      [0, 5], [5, 6], [6, 7], [7, 8],
-      [5, 9], [9, 10], [10, 11], [11, 12],
-      [9, 13], [13, 14], [14, 15], [15, 16],
-      [13, 17], [17, 18], [18, 19], [19, 20],
-      [0, 17]
-    ];
+  <script>
+    const LABELS = ['A', 'B', 'C']; // 先用3类跑通，确认后再扩充
+    const IMG_SIZE = 64;
 
-    const videoEl = document.getElementById("video");
-    const canvasEl = document.getElementById("canvas");
-    const ctx = canvasEl.getContext("2d");
-    const statusEl = document.getElementById("status");
-    const labelGridEl = document.getElementById("labelGrid");
-    const logBoxEl = document.getElementById("logBox");
+    const video = document.getElementById('video');
+    const cropCanvas = document.getElementById('cropCanvas');
+    const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+    const statusEl = document.getElementById('status');
+    const predEl = document.getElementById('pred');
+    const buttonsEl = document.getElementById('buttons');
 
-    const btnCaptureOne = document.getElementById("btnCaptureOne");
-    const btnBurst5 = document.getElementById("btnBurst5");
-    const btnClearCurrent = document.getElementById("btnClearCurrent");
-    const btnClearAll = document.getElementById("btnClearAll");
-    const btnTrain = document.getElementById("btnTrain");
-    const btnExportWeights = document.getElementById("btnExportWeights");
-    const btnExportDataset = document.getElementById("btnExportDataset");
+    const samples = []; // { tensorData: Float32Array, labelIdx: number }
+    let model = null;
+    let predicting = false;
 
-    let videoLandmarker = null;
-    let currentLabel = STATIC_24_CLASSES[0];
-    let latestFeatures63 = null;
-    let samples = [];
-    let trainedPayload = null;
+    async function initCamera() {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 480, height: 360, facingMode: 'user' },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      statusEl.textContent = '摄像头已就绪，请把手放进虚线框内采集样本';
+    }
 
-    function renderLabels() {
-      labelGridEl.innerHTML = "";
-      STATIC_24_CLASSES.forEach(cls => {
-        const count = samples.filter(s => s.label === cls).length;
-        const btn = document.createElement("button");
-        btn.className = "lbl-btn" + (cls === currentLabel ? " active" : "");
-        btn.textContent = `${cls} (${count})`;
-        btn.onclick = () => {
-          currentLabel = cls;
-          renderLabels();
+    // 截取画面中央正方形区域并缩放到 IMG_SIZE x IMG_SIZE，归一化到 [0, 1]
+    function captureNormalizedImage() {
+      const vw = video.videoWidth || 480;
+      const vh = video.videoHeight || 360;
+      const side = Math.min(vw, vh) * 0.5;
+      const sx = (vw - side) / 2;
+      const sy = (vh - side) / 2;
+
+      cropCtx.save();
+      // 镜像对齐画面视觉
+      cropCtx.translate(IMG_SIZE, 0);
+      cropCtx.scale(-1, 1);
+      cropCtx.drawImage(video, sx, sy, side, side, 0, 0, IMG_SIZE, IMG_SIZE);
+      cropCtx.restore();
+
+      const { data } = cropCtx.getImageData(0, 0, IMG_SIZE, IMG_SIZE);
+      const out = new Float32Array(IMG_SIZE * IMG_SIZE * 3);
+      let j = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        out[j++] = data[i] / 255;
+        out[j++] = data[i + 1] / 255;
+        out[j++] = data[i + 2] / 255;
+      }
+      return out;
+    }
+
+    function renderButtons() {
+      LABELS.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        const updateText = () => {
+          const count = samples.filter(s => s.labelIdx === idx).length;
+          btn.textContent = `采 ${label} (${count})`;
         };
-        labelGridEl.appendChild(btn);
+        updateText();
+        btn.onclick = () => {
+          samples.push({ data: captureNormalizedImage(), labelIdx: idx });
+          updateText();
+          statusEl.textContent = `已采集 ${label}，当前总样本：${samples.length}`;
+        };
+        buttonsEl.appendChild(btn);
       });
     }
 
-    function updateButtons() {
-      const hasHand = Array.isArray(latestFeatures63) && latestFeatures63.length === 63;
-      btnCaptureOne.disabled = !hasHand;
-      btnBurst5.disabled = !hasHand;
-      btnExportDataset.disabled = samples.length === 0;
+    function buildModel(numClasses) {
+      const m = tf.sequential();
+      m.add(tf.layers.conv2d({
+        inputShape: [IMG_SIZE, IMG_SIZE, 3],
+        filters: 16,
+        kernelSize: 3,
+        activation: 'relu'
+      }));
+      m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
+      m.add(tf.layers.conv2d({ filters: 32, kernelSize: 3, activation: 'relu' }));
+      m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
+      m.add(tf.layers.flatten());
+      m.add(tf.layers.dense({ units: 64, activation: 'relu' }));
+      m.add(tf.layers.dropout({ rate: 0.25 }));
+      m.add(tf.layers.dense({ units: numClasses, activation: 'softmax' }));
+
+      m.compile({
+        optimizer: tf.train.adam(0.001),
+        loss: 'categoricalCrossentropy',
+        metrics: ['accuracy']
+      });
+      return m;
     }
 
-    function setLog(msg) {
-      logBoxEl.textContent = `当前样本数: ${samples.length} 条\n${msg}`;
-    }
-
-    function landmarksToFeatures63(lm) {
-      const feats = [];
-      for (const p of lm) {
-        feats.push(p.x, p.y, p.z || 0);
-      }
-      return feats;
-    }
-
-    function drawHands(hands) {
-      const w = canvasEl.width;
-      const h = canvasEl.height;
-      ctx.clearRect(0, 0, w, h);
-      for (const hand of hands) {
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 3;
-        for (const [a, b] of CONNECTIONS) {
-          ctx.beginPath();
-          ctx.moveTo(hand[a].x * w, hand[a].y * h);
-          ctx.lineTo(hand[b].x * w, hand[b].y * h);
-          ctx.stroke();
-        }
-        for (let i = 0; i < hand.length; i++) {
-          ctx.beginPath();
-          ctx.arc(hand[i].x * w, hand[i].y * h, i === 0 ? 6 : 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = i % 4 === 0 ? "#ef4444" : "#38bdf8";
-          ctx.fill();
-        }
-      }
-    }
-
-    btnCaptureOne.onclick = () => {
-      if (!latestFeatures63) return;
-      samples.push({ label: currentLabel, features63: latestFeatures63.slice() });
-      renderLabels();
-      updateButtons();
-      setLog(`已采集 [${currentLabel}] 1 条（该字母共 ${samples.filter(s => s.label === currentLabel).length} 条）。`);
-    };
-
-    btnBurst5.onclick = () => {
-      if (!latestFeatures63) return;
-      for (let i = 0; i < 5; i++) {
-        samples.push({ label: currentLabel, features63: latestFeatures63.slice() });
-      }
-      renderLabels();
-      updateButtons();
-      setLog(`已连采 [${currentLabel}] 5 条（该字母共 ${samples.filter(s => s.label === currentLabel).length} 条）。`);
-    };
-
-    btnClearCurrent.onclick = () => {
-      samples = samples.filter(s => s.label !== currentLabel);
-      renderLabels();
-      updateButtons();
-      setLog(`已清空 [${currentLabel}] 的样本。`);
-    };
-
-    btnClearAll.onclick = () => {
-      samples = [];
-      trainedPayload = null;
-      btnExportWeights.disabled = true;
-      renderLabels();
-      updateButtons();
-      setLog("状态: 已清空全部样本。");
-    };
-
-    function downloadJson(filename, data) {
-      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    btnExportDataset.onclick = () => {
-      downloadJson("visign_landmarks_dataset.json", samples);
-      setLog(`已下载 visign_landmarks_dataset.json（共 ${samples.length} 条）。`);
-    };
-
-    btnExportWeights.onclick = () => {
-      if (!trainedPayload) return;
-      downloadJson("sign_model_weights.json", trainedPayload);
-      setLog("已下载 sign_model_weights.json！请把它放进 ViSign 文件夹覆盖旧文件，再刷新 hand_skeleton.html。");
-    };
-
-    btnTrain.onclick = () => {
-      const valid = samples.filter(
-        s => STATIC_24_CLASSES.includes(s.label) && Array.isArray(s.features63) && s.features63.length === 63
-      );
-      const classes = STATIC_24_CLASSES.filter(c => valid.some(s => s.label === c));
-      if (classes.length < 2 || valid.length < 10) {
-        setLog("样本不足：请至少采集 2 个以上字母、合计 10 条以上样本再训练。");
+    document.getElementById('trainBtn').onclick = async () => {
+      if (samples.length < LABELS.length * 5) {
+        statusEl.textContent = '每个字母至少先采 5–10 张以上再训练';
         return;
       }
+      predicting = false;
+      statusEl.textContent = '正在训练 CNN...';
 
-      const clsToIdx = Object.fromEntries(classes.map((c, i) => [c, i]));
-      const X = valid.map(s => s.features63);
-      const y = valid.map(s => clsToIdx[s.label]);
+      const xsArray = new Float32Array(samples.length * IMG_SIZE * IMG_SIZE * 3);
+      const ysIdx = samples.map(s => s.labelIdx);
+      samples.forEach((s, i) => {
+        xsArray.set(s.data, i * s.data.length);
+      });
 
-      const idxArr = X.map((_, i) => i);
-      for (let i = idxArr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [idxArr[i], idxArr[j]] = [idxArr[j], idxArr[i]];
-      }
-      const valCount = Math.max(1, Math.min(idxArr.length - 1, Math.round(idxArr.length * 0.2)));
-      const valIdx = idxArr.slice(0, valCount);
-      const trainIdx = idxArr.slice(valCount);
+      const xs = tf.tensor4d(xsArray, [samples.length, IMG_SIZE, IMG_SIZE, 3]);
+      const ys = tf.oneHot(tf.tensor1d(ysIdx, 'int32'), LABELS.length);
 
-      const XtrRaw = trainIdx.map(i => X[i]);
-      const ytr = trainIdx.map(i => y[i]);
-      const XvaRaw = valIdx.map(i => X[i]);
-      const yva = valIdx.map(i => y[i]);
+      if (model) model.dispose();
+      model = buildModel(LABELS.length);
 
-      const dim = 63;
-      const mean = new Array(dim).fill(0);
-      const scale = new Array(dim).fill(1);
-      for (let d = 0; d < dim; d++) {
-        let sum = 0;
-        for (const row of XtrRaw) sum += row[d];
-        mean[d] = sum / XtrRaw.length;
-        let varSum = 0;
-        for (const row of XtrRaw) {
-          const diff = row[d] - mean[d];
-          varSum += diff * diff;
-        }
-        const std = Math.sqrt(varSum / Math.max(1, XtrRaw.length));
-        scale[d] = std < 1e-6 ? 1.0 : std;
-      }
-
-      const normRow = row => row.map((v, d) => (v - mean[d]) / scale[d]);
-      const Xtr = XtrRaw.map(normRow);
-      const Xva = XvaRaw.map(normRow);
-
-      const hidden = 128;
-      const numCls = classes.length;
-      const randn = s => (Math.random() * 2 - 1) * s;
-      let W1 = Array.from({ length: dim }, () => Array.from({ length: hidden }, () => randn(Math.sqrt(2 / dim))));
-      let b1 = new Array(hidden).fill(0);
-      let W2 = Array.from({ length: hidden }, () => Array.from({ length: numCls }, () => randn(Math.sqrt(2 / hidden))));
-      let b2 = new Array(numCls).fill(0);
-
-      const lr = 0.02;
-      const epochs = 60;
-
-      for (let ep = 0; ep < epochs; ep++) {
-        const order = Xtr.map((_, i) => i);
-        for (let i = order.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [order[i], order[j]] = [order[j], order[i]];
-        }
-        for (const i of order) {
-          const x = Xtr[i];
-          const target = ytr[i];
-
-          const z1 = new Array(hidden);
-          const h1 = new Array(hidden);
-          for (let j = 0; j < hidden; j++) {
-            let acc = b1[j];
-            for (let d = 0; d < dim; d++) acc += x[d] * W1[d][j];
-            z1[j] = acc;
-            h1[j] = acc > 0 ? acc : 0;
-          }
-
-          const logits = new Array(numCls);
-          let maxLogit = -Infinity;
-          for (let k = 0; k < numCls; k++) {
-            let acc = b2[k];
-            for (let j = 0; j < hidden; j++) acc += h1[j] * W2[j][k];
-            logits[k] = acc;
-            if (acc > maxLogit) maxLogit = acc;
-          }
-
-          let expSum = 0;
-          const probs = new Array(numCls);
-          for (let k = 0; k < numCls; k++) {
-            probs[k] = Math.exp(logits[k] - maxLogit);
-            expSum += probs[k];
-          }
-          for (let k = 0; k < numCls; k++) probs[k] /= expSum;
-
-          const dLogits = probs.map((p, k) => p - (k === target ? 1 : 0));
-          const dh1 = new Array(hidden).fill(0);
-          for (let j = 0; j < hidden; j++) {
-            for (let k = 0; k < numCls; k++) {
-              W2[j][k] -= lr * h1[j] * dLogits[k];
-              dh1[j] += dLogits[k] * W2[j][k];
-            }
-          }
-          for (let k = 0; k < numCls; k++) b2[k] -= lr * dLogits[k];
-
-          for (let j = 0; j < hidden; j++) {
-            const dz1 = z1[j] > 0 ? dh1[j] : 0;
-            for (let d = 0; d < dim; d++) {
-              W1[d][j] -= lr * x[d] * dz1;
-            }
-            b1[j] -= lr * dz1;
+      await model.fit(xs, ys, {
+        epochs: 15,
+        batchSize: 16,
+        shuffle: true,
+        validationSplit: 0.2,
+        callbacks: {
+          onEpochEnd: async (epoch, logs) => {
+            statusEl.textContent =
+              `Epoch ${epoch + 1}/15 | loss: ${logs.loss.toFixed(3)} | acc: ${(logs.acc * 100).toFixed(1)}%` +
+              (logs.val_acc !== undefined ? ` | val_acc: ${(logs.val_acc * 100).toFixed(1)}%` : '');
+            await tf.nextFrame();
           }
         }
-      }
+      });
 
-      let correct = 0;
-      for (let i = 0; i < Xva.length; i++) {
-        const h1 = new Array(hidden).fill(0);
-        for (let j = 0; j < hidden; j++) {
-          let acc = b1[j];
-          for (let d = 0; d < dim; d++) acc += Xva[i][d] * W1[d][j];
-          h1[j] = acc > 0 ? acc : 0;
-        }
-        let bestK = 0;
-        let bestVal = -Infinity;
-        for (let k = 0; k < numCls; k++) {
-          let acc = b2[k];
-          for (let j = 0; j < hidden; j++) acc += h1[j] * W2[j][k];
-          if (acc > bestVal) {
-            bestVal = acc;
-            bestK = k;
-          }
-        }
-        if (bestK === yva[i]) correct++;
-      }
-
-      const valAcc = Xva.length ? (correct / Xva.length) : 0;
-      trainedPayload = {
-        type: "mlp_relu",
-        classes,
-        scaler_mean: mean,
-        scaler_scale: scale,
-        weights: [W1, W2],
-        biases: [b1, b2]
-      };
-      btnExportWeights.disabled = false;
-      setLog(
-        `训练完成！类别(${classes.length}): ${classes.join(", ")}\n` +
-        `验证集准确率: ${(valAcc * 100).toFixed(1)}%（共 ${valid.length} 条有效样本）\n` +
-        `点击“下载 sign_model_weights.json”即可导出。`
-      );
+      xs.dispose();
+      ys.dispose();
     };
 
-    async function init() {
-      try {
-        statusEl.textContent = "正在加载 WASM 运行时...";
-        const vision = await FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-        );
+    async function predictLoop() {
+      if (!predicting || !model) return;
+      const frame = captureNormalizedImage();
+      const input = tf.tensor4d(frame, [1, IMG_SIZE, IMG_SIZE, 3]);
+      const probsTensor = model.predict(input);
+      const probs = await probsTensor.data();
+      input.dispose();
+      probsTensor.dispose();
 
-        statusEl.textContent = "正在初始化手部模型...";
-        videoLandmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath:
-              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-            delegate: "CPU"
-          },
-          runningMode: "VIDEO",
-          numHands: 1
-        });
-
-        statusEl.textContent = "正在开启摄像头...";
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: 640, height: 480 },
-          audio: false
-        });
-        videoEl.srcObject = stream;
-        await videoEl.play();
-
-        canvasEl.width = videoEl.videoWidth || 640;
-        canvasEl.height = videoEl.videoHeight || 480;
-        statusEl.textContent = "已就绪 — 把手伸入画面即可看到红蓝关键点并采集";
-
-        let lastVideoTime = -1;
-        function loop() {
-          if (videoEl.currentTime !== lastVideoTime && videoLandmarker) {
-            lastVideoTime = videoEl.currentTime;
-            const now = performance.now();
-            const results = videoLandmarker.detectForVideo(videoEl, now);
-            const hands = results.landmarks || [];
-            drawHands(hands);
-            latestFeatures63 = hands.length > 0 ? landmarksToFeatures63(hands[0]) : null;
-            updateButtons();
-          }
-          requestAnimationFrame(loop);
-        }
-        loop();
-      } catch (err) {
-        statusEl.textContent = "初始化失败: " + (err && err.message ? err.message : err);
+      let bestIdx = 0;
+      for (let i = 1; i < probs.length; i++) {
+        if (probs[i] > probs[bestIdx]) bestIdx = i;
       }
+      predEl.textContent = `预测结果：${LABELS[bestIdx]} (${(probs[bestIdx] * 100).toFixed(1)}%)`;
+      requestAnimationFrame(predictLoop);
     }
 
-    renderLabels();
-    updateButtons();
-    init();
+    document.getElementById('togglePredBtn').onclick = () => {
+      if (!model) {
+        statusEl.textContent = '请先点击“开始训练 CNN”';
+        return;
+      }
+      predicting = !predicting;
+      statusEl.textContent = predicting ? '实时识别中...' : '已停止识别';
+      if (predicting) predictLoop();
+    };
+
+    renderButtons();
+    initCamera().catch(err => {
+      statusEl.textContent = '摄像头打开失败：' + err.message;
+    });
   </script>
 </body>
 </html>
