@@ -42,19 +42,18 @@
       flex-wrap: wrap;
     }
     header h1 { margin: 0; font-size: 20px; }
-    .nav-link {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
+    .translate-link {
+      background: var(--blue);
+      color: #fff;
+      padding: 6px 14px;
       border-radius: 8px;
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
       transition: background 0.15s ease;
     }
-    .nav-link:hover {
-      background: #334155;
+    .translate-link:hover {
+      background: #2563eb;
     }
     .container {
       max-width: 1120px;
@@ -196,7 +195,7 @@
   <header>
     <div class="header-left">
       <h1>ViSign 24 静态字母识别（纯图像 CNN，无 MediaPipe）</h1>
-      <a class="nav-link" href="./translate.html">→ 前往手语翻译页</a>
+      <a class="translate-link" href="./hand_skeleton.html" id="toTranslateBtn">前往翻译页</a>
     </div>
     <div id="modelState" style="font-size: 13px; color: #94a3b8;">模型状态：未加载</div>
   </header>
@@ -259,7 +258,7 @@
     ];
     const MODEL_KEY = 'indexeddb://visign-cnn-model';
     const META_KEY = 'visign-cnn-active-labels';
-    const IMG_SIZE = window.ViSignROI ? window.ViSignROI.IMG_SIZE : 64;
+    const IMG_SIZE = window.ViSignROI.IMG_SIZE;
 
     const video = document.getElementById('video');
     const thumb = document.getElementById('thumb');
@@ -307,9 +306,6 @@
     }
 
     async function initCamera() {
-      if (!window.ViSignROI) {
-        throw new Error('未找到 ./image_roi.js，请确认文件在同一目录下');
-      }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: 'user' },
         audio: false
