@@ -35,7 +35,27 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     header h1 { margin: 0; font-size: 20px; }
+    .nav-link {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .nav-link:hover {
+      background: #334155;
+    }
     .container {
       max-width: 1120px;
       margin: 0 auto;
@@ -174,7 +194,10 @@
 </head>
 <body>
   <header>
-    <h1>ViSign 24 静态字母识别（纯图像 CNN，无 MediaPipe）</h1>
+    <div class="header-left">
+      <h1>ViSign 24 静态字母识别（纯图像 CNN，无 MediaPipe）</h1>
+      <a class="nav-link" href="./translate.html">→ 前往手语翻译页</a>
+    </div>
     <div id="modelState" style="font-size: 13px; color: #94a3b8;">模型状态：未加载</div>
   </header>
 
@@ -228,7 +251,6 @@
   </div>
 
   <script>
-    // 24 个静态字母（不含 J / Z）
     const LABELS = [
       'A', 'B', 'C', 'D', 'E', 'F',
       'G', 'H', 'I', 'K', 'L', 'M',
@@ -237,7 +259,7 @@
     ];
     const MODEL_KEY = 'indexeddb://visign-cnn-model';
     const META_KEY = 'visign-cnn-active-labels';
-    const IMG_SIZE = window.ViSignROI.IMG_SIZE;
+    const IMG_SIZE = window.ViSignROI ? window.ViSignROI.IMG_SIZE : 64;
 
     const video = document.getElementById('video');
     const thumb = document.getElementById('thumb');
@@ -249,11 +271,11 @@
     const predConf = document.getElementById('predConf');
 
     let selectedLabel = 'A';
-    let samples = []; // { data: Float32Array, label: string }
+    let samples = [];
     let model = null;
-    let activeLabels = []; // 当前模型实际训练过的类别列表
+    let activeLabels = [];
     let predicting = false;
-    let predHistory = []; // 用于多数投票防抖
+    let predHistory = [];
 
     function logStatus(msg) {
       statusBox.textContent = msg;
@@ -285,6 +307,9 @@
     }
 
     async function initCamera() {
+      if (!window.ViSignROI) {
+        throw new Error('未找到 ./image_roi.js，请确认文件在同一目录下');
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: 'user' },
         audio: false
@@ -366,7 +391,6 @@
     }
 
     document.getElementById('trainBtn').onclick = async () => {
-      // 仅用当前有样本的字母进行训练（支持先用 3 个字母测试）
       const presentLabels = LABELS.filter(l => samples.some(s => s.label === l));
       if (presentLabels.length < 2) {
         logStatus('请至少为 2 个不同的字母采集样本再训练。');
@@ -387,7 +411,6 @@
         const xsArr = new Float32Array(total * frameLen);
         const ysIdx = new Int32Array(total);
 
-        // 先打乱顺序，保证验证集分布均匀
         const shuffled = samples.slice().sort(() => Math.random() - 0.5);
         shuffled.forEach((s, i) => {
           xsArr.set(s.data, i * frameLen);
@@ -421,7 +444,6 @@
         xs.dispose();
         ys.dispose();
 
-        // 自动保存到 IndexedDB
         await model.save(MODEL_KEY);
         localStorage.setItem(META_KEY, JSON.stringify(activeLabels));
         updateModelState();
