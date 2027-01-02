@@ -3,394 +3,391 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ViSign — Bridging silence into shared conversation</title>
+  <title>ViSign</title>
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: #ffffff;
-      color: #0f172a;
+      color: #0d1117;
     }
-    .navbar {
-      max-width: 1260px;
+    .topbar {
+      width: 100%;
+      border-bottom: 1.5px solid #e5e7eb;
+      background: #ffffff;
+    }
+    .topbar-inner {
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 36px;
+      padding: 16px 36px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 1.5px solid #e2e8f0;
+      justify-content: space-between;
+      gap: 24px;
     }
-    .brand {
+    .logo {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       text-decoration: none;
-      color: #0f172a;
+      color: #0d1117;
       font-weight: 800;
-      font-size: 25px;
+      font-size: 26px;
       letter-spacing: -0.6px;
     }
-    .brand-icon {
+    .logo-hand-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #9ef01a;
+      border: 2px solid #0d1117;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
-      background: #a3e635;
-      border: 2px solid #0f172a;
-      border-radius: 9px;
       font-size: 18px;
     }
-    .brand-word {
-      background: #0f172a;
+    .logo-sign {
+      background: #0d1117;
       color: #ffffff;
       padding: 2px 7px 3px;
       border-radius: 5px;
       font-size: 21px;
-      line-height: 1.1;
+      line-height: 1.05;
     }
-    .nav-right {
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links {
       display: flex;
       align-items: center;
       gap: 28px;
       font-size: 14px;
       font-weight: 500;
     }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-    .nav-right a {
+    .nav-links a {
       text-decoration: none;
-      color: #0f172a;
+      color: #0d1117;
     }
-    .nav-right a:hover {
+    .nav-links a:hover {
       opacity: 0.72;
     }
     .launch-btn {
-      border: 2px solid #0f172a;
+      text-decoration: none;
+      color: #0d1117;
+      background: #ffffff;
+      border: 2px solid #0d1117;
       border-radius: 10px;
       padding: 9px 16px;
+      font-size: 14px;
       font-weight: 600;
-      background: #ffffff;
-      color: #0f172a;
-      transition: background 0.15s ease, transform 0.15s ease;
     }
     .launch-btn:hover {
       background: #f8fafc;
-      transform: translateY(-1px);
     }
     .hero {
-      max-width: 1260px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 52px 36px 64px;
+      padding: 48px 36px 56px;
       display: grid;
       grid-template-columns: 1.02fr 0.98fr;
-      gap: 48px;
+      gap: 44px;
       align-items: center;
     }
-    @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-        padding: 32px 20px 48px;
-        gap: 32px;
-      }
-      .navbar {
-        padding: 14px 20px;
-      }
-      .nav-links {
-        display: none;
-      }
-    }
-    .badge-pill {
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      border: 1.5px solid #0f172a;
+      border: 1.5px solid #0d1117;
       border-radius: 999px;
       padding: 6px 14px;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
-      text-transform: uppercase;
       margin-bottom: 22px;
+      background: #ffffff;
     }
-    .badge-dot {
+    .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #84cc16;
-      border: 1px solid #0f172a;
+      border: 1px solid #0d1117;
     }
-    h1 {
+    .hero-title {
       margin: 0 0 22px;
-      font-size: clamp(44px, 5.5vw, 70px);
+      font-size: 68px;
       line-height: 1.04;
       font-weight: 800;
-      letter-spacing: -1.6px;
+      letter-spacing: -1.8px;
+      color: #0d1117;
     }
-    .highlight {
-      background: #a3e635;
+    .shared-mark {
+      display: inline-block;
+      background: #9ef01a;
       padding: 0 8px 2px;
       border-radius: 4px;
-      display: inline-block;
     }
-    .subtitle {
+    .hero-desc {
       margin: 0 0 32px;
+      max-width: 520px;
       font-size: 17px;
       line-height: 1.65;
-      color: #334155;
-      max-width: 520px;
+      color: #374151;
     }
-    .actions {
+    .hero-actions {
       display: flex;
       align-items: center;
       gap: 24px;
       flex-wrap: wrap;
     }
     .try-btn {
-      display: inline-block;
-      background: #0f172a;
-      color: #ffffff;
       text-decoration: none;
+      background: #0d1117;
+      color: #ffffff;
       padding: 14px 24px;
       border-radius: 10px;
       font-size: 15px;
       font-weight: 600;
-      transition: background 0.15s ease, transform 0.15s ease;
     }
     .try-btn:hover {
-      background: #1e293b;
-      transform: translateY(-1px);
+      background: #1f2937;
     }
     .how-link {
-      color: #0f172a;
+      color: #0d1117;
       font-size: 15px;
       font-weight: 600;
       text-decoration: underline;
       text-underline-offset: 4px;
     }
-    .illustration-box {
-      border: 2.5px solid #0f172a;
+    .demo-frame {
+      width: 100%;
+      aspect-ratio: 1.32 / 1;
+      background: #efefef;
+      border: 2.5px solid #0d1117;
       border-radius: 26px;
-      background: #f1f2f0;
-      aspect-ratio: 4 / 3;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
-    .scanner-ring-outer {
-      width: 240px;
-      height: 240px;
-      border: 1.5px dashed #94a3b8;
+    .dashed-orbit {
+      width: 248px;
+      height: 248px;
       border-radius: 50%;
+      border: 1.5px dashed #8b949e;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
     }
-    .scanner-ring-inner {
-      width: 176px;
-      height: 176px;
-      border: 1.5px solid #cbd5e1;
+    .solid-orbit {
+      width: 184px;
+      height: 184px;
       border-radius: 50%;
+      border: 1.5px solid #c5ccd3;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .corner-bracket {
+    .bracket {
       position: absolute;
-      width: 26px;
-      height: 26px;
-      border-color: #0f172a;
+      width: 24px;
+      height: 24px;
+      border-color: #0d1117;
       border-style: solid;
     }
-    .tl { top: 26px; left: 26px; border-width: 3px 0 0 3px; }
-    .tr { top: 26px; right: 26px; border-width: 3px 3px 0 0; }
-    .bl { bottom: 26px; left: 26px; border-width: 0 0 3px 3px; }
-    .br { bottom: 26px; right: 26px; border-width: 0 3px 3px 0; }
-    .center-hand {
-      width: 122px;
-      height: 122px;
+    .b-tl { top: 28px; left: 28px; border-width: 3px 0 0 3px; }
+    .b-tr { top: 28px; right: 28px; border-width: 3px 3px 0 0; }
+    .b-bl { bottom: 28px; left: 28px; border-width: 0 0 3px 3px; }
+    .b-br { bottom: 28px; right: 28px; border-width: 0 3px 3px 0; }
+    .hand-badge {
+      width: 124px;
+      height: 124px;
       border-radius: 50%;
-      background: #a3e635;
-      border: 2.5px solid #0f172a;
+      background: #9ef01a;
+      border: 2.5px solid #0d1117;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 52px;
+      font-size: 54px;
       position: relative;
     }
-    .center-hand::after {
-      content: "";
+    .hand-wedge {
       position: absolute;
-      bottom: 8px;
-      right: 16px;
-      width: 16px;
-      height: 16px;
-      background: #65a30d;
+      bottom: 10px;
+      right: 22px;
+      width: 24px;
+      height: 24px;
+      background: #55a630;
       clip-path: polygon(0 0, 100% 0, 100% 100%);
     }
-    .wave-bubble {
+    .star-dark {
+      position: absolute;
+      top: 26%;
+      left: 25%;
+      font-size: 28px;
+      color: #0d1117;
+      line-height: 1;
+    }
+    .star-lime {
       position: absolute;
       bottom: 24%;
-      left: 9%;
+      right: 24%;
+      font-size: 28px;
+      color: #9ef01a;
+      -webkit-text-stroke: 1.5px #0d1117;
+      line-height: 1;
+    }
+    .waveform-box {
+      position: absolute;
+      bottom: 25%;
+      left: 8%;
       background: #ffffff;
-      border: 2px solid #0f172a;
+      border: 2px solid #0d1117;
       border-radius: 16px;
       padding: 10px 14px;
       display: flex;
       align-items: center;
       gap: 4px;
     }
-    .wave-bar {
+    .waveform-box span {
       width: 3px;
       border-radius: 999px;
-      background: #0f172a;
+      background: #0d1117;
+      display: block;
     }
-    .text-bubble {
+    .caption-box {
       position: absolute;
       top: 19%;
-      right: 6%;
-      background: #0f172a;
+      right: 5%;
+      background: #0d1117;
       border-radius: 16px;
       padding: 11px 16px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
-    .text-bubble-dot {
+    .caption-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #a3e635;
+      background: #9ef01a;
     }
-    .text-lines {
+    .caption-bars {
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    .text-lines span:first-child {
-      width: 58px;
+    .caption-bars span:first-child {
+      width: 62px;
       height: 5px;
       border-radius: 999px;
-      background: #e2e8f0;
+      background: #e5e7eb;
       display: block;
     }
-    .text-lines span:last-child {
-      width: 34px;
+    .caption-bars span:last-child {
+      width: 36px;
       height: 5px;
       border-radius: 999px;
-      background: #64748b;
+      background: #6b7280;
       display: block;
     }
-    .sparkle {
-      position: absolute;
-      font-size: 26px;
-      color: #0f172a;
-      line-height: 1;
-    }
-    .sparkle-left { top: 27%; left: 26%; }
-    .sparkle-right { bottom: 25%; right: 24%; color: #a3e635; -webkit-text-stroke: 1.5px #0f172a; }
-    .info-section {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 48px 36px;
-      border-top: 1.5px solid #e2e8f0;
-    }
-    .info-section h2 {
-      margin: 0 0 10px;
-      font-size: 26px;
-    }
-    .info-section p {
-      margin: 0;
-      color: #475569;
-      line-height: 1.7;
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 20px 44px;
+      }
+      .topbar-inner {
+        padding: 14px 20px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero-title {
+        font-size: 46px;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <a class="brand" href="./index.html">
-      <span class="brand-icon" aria-hidden="true">✋</span>
-      <span>Vi</span><span class="brand-word">Sign</span>
-    </a>
-    <nav class="nav-right">
-      <div class="nav-links">
-        <a href="#how-to-use">How to Use</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#live-demo">Live Demo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="./index.html">
+        <span class="logo-hand-box" aria-hidden="true">✋</span>
+        <span>Vi</span><span class="logo-sign">Sign</span>
+      </a>
+      <div class="nav-group">
+        <nav class="nav-links">
+          <a href="#how-to-use">How to Use</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#live-demo">Live Demo</a>
+        </nav>
+        <a class="launch-btn" href="./hand_skeleton.html">Launch Translator</a>
       </div>
-      <a class="launch-btn" href="./hand_skeleton.html">Launch Translator</a>
-    </nav>
+    </div>
   </header>
 
   <main class="hero">
     <div>
-      <div class="badge-pill">
-        <span class="badge-dot"></span>
+      <div class="status-pill">
+        <span class="status-dot"></span>
         <span>REAL-TIME CAMERA TRANSLATION</span>
       </div>
-      <h1>
+      <h1 class="hero-title">
         Bridging silence<br />
-        into <span class="highlight">shared</span><br />
+        into <span class="shared-mark">shared</span><br />
         conversation
       </h1>
-      <p class="subtitle">
+      <p class="hero-desc">
         ViSign uses real-time camera tracking to translate sign language into readable text and spoken audio—making everyday communication effortless across ASL, BIM, and BSL.
       </p>
-      <div class="actions">
+      <div class="hero-actions">
         <a class="try-btn" href="./hand_skeleton.html">Try Live Translator</a>
         <a class="how-link" href="#how-to-use">How to Use</a>
       </div>
     </div>
 
-    <div class="illustration-box" id="live-demo">
-      <div class="corner-bracket tl"></div>
-      <div class="corner-bracket tr"></div>
-      <div class="corner-bracket bl"></div>
-      <div class="corner-bracket br"></div>
+    <div class="demo-frame" id="live-demo">
+      <div class="bracket b-tl"></div>
+      <div class="bracket b-tr"></div>
+      <div class="bracket b-bl"></div>
+      <div class="bracket b-br"></div>
 
-      <span class="sparkle sparkle-left" aria-hidden="true">✦</span>
-      <span class="sparkle sparkle-right" aria-hidden="true">✦</span>
+      <span class="star-dark" aria-hidden="true">✦</span>
+      <span class="star-lime" aria-hidden="true">✦</span>
 
-      <div class="scanner-ring-outer">
-        <div class="scanner-ring-inner">
-          <div class="center-hand" aria-hidden="true">✋</div>
+      <div class="dashed-orbit">
+        <div class="solid-orbit">
+          <div class="hand-badge" aria-hidden="true">
+            <span>✋</span>
+            <span class="hand-wedge"></span>
+          </div>
         </div>
       </div>
 
-      <div class="wave-bubble" aria-hidden="true">
-        <span class="wave-bar" style="height: 8px;"></span>
-        <span class="wave-bar" style="height: 14px;"></span>
-        <span class="wave-bar" style="height: 20px;"></span>
-        <span class="wave-bar" style="height: 12px;"></span>
-        <span class="wave-bar" style="height: 18px;"></span>
-        <span class="wave-bar" style="height: 9px;"></span>
+      <div class="waveform-box" aria-hidden="true">
+        <span style="height: 7px;"></span>
+        <span style="height: 13px;"></span>
+        <span style="height: 20px;"></span>
+        <span style="height: 11px;"></span>
+        <span style="height: 18px;"></span>
+        <span style="height: 8px;"></span>
       </div>
 
-      <div class="text-bubble" aria-hidden="true">
-        <span class="text-bubble-dot"></span>
-        <div class="text-lines">
+      <div class="caption-box" aria-hidden="true">
+        <span class="caption-dot"></span>
+        <div class="caption-bars">
           <span></span>
           <span></span>
         </div>
       </div>
     </div>
   </main>
-
-  <section class="info-section" id="how-to-use">
-    <h2>How to Use</h2>
-    <p>Click <strong>Launch Translator</strong> or <strong>Try Live Translator</strong> to open the translator, allow camera access or upload a hand photo, hold your sign steady, and use text controls or speech output.</p>
-  </section>
-
-  <section class="info-section" id="how-it-works">
-    <h2>How It Works</h2>
-    <p>Hand landmarks are tracked from camera frames or uploaded images and converted into letters, phrases, readable text, and spoken audio.</p>
-  </section>
 </body>
 </html>
