@@ -16,11 +16,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: #ffffff;
       color: #0d1117;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .topbar {
       width: 100%;
       border-bottom: 1.5px solid #e5e7eb;
       background: #ffffff;
+      position: relative;
+      z-index: 30;
     }
     .topbar-inner {
       max-width: 1280px;
@@ -63,12 +66,13 @@
     .nav-group {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
+      position: relative;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       font-size: 14px;
       font-weight: 500;
     }
@@ -88,10 +92,107 @@
       padding: 9px 16px;
       font-size: 14px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .launch-btn:hover {
       background: #f8fafc;
     }
+    .settings-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 2px solid #0d1117;
+      background: #ffffff;
+      color: #0d1117;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .settings-btn:hover {
+      background: #9ef01a;
+    }
+
+    /* Settings Popover */
+    .settings-panel {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 268px;
+      background: #ffffff;
+      color: #0d1117;
+      border: 2px solid #0d1117;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+      display: none;
+      z-index: 50;
+    }
+    .settings-panel.open {
+      display: block;
+    }
+    .settings-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .settings-group {
+      margin-bottom: 14px;
+    }
+    .settings-group:last-child {
+      margin-bottom: 0;
+    }
+    .settings-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+    .lang-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .lang-btn {
+      border: 1.5px solid #0d1117;
+      background: #ffffff;
+      color: #0d1117;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #9ef01a;
+      color: #0d1117;
+    }
+    .theme-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid #0d1117;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: inherit;
+      width: 100%;
+    }
+    .theme-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0d1117;
+      color: #9ef01a;
+    }
+
     .hero {
       max-width: 1280px;
       margin: 0 auto;
@@ -132,6 +233,7 @@
     .shared-mark {
       display: inline-block;
       background: #9ef01a;
+      color: #0d1117;
       padding: 0 8px 2px;
       border-radius: 4px;
     }
@@ -302,30 +404,52 @@
       display: block;
     }
 
-    /* Info Sections */
+    /* Lower Green Zone (#9ef01a) */
+    .lower-green-zone {
+      background: #9ef01a;
+      border-top: 2px solid #0d1117;
+      color: #0d1117;
+    }
     .info-section {
       max-width: 1280px;
       margin: 0 auto;
       padding: 48px 36px;
-      border-top: 1.5px solid #e5e7eb;
+      border-bottom: 1.5px solid rgba(13, 17, 23, 0.2);
     }
     .info-section h2 {
       margin: 0 0 12px;
       font-size: 28px;
       letter-spacing: -0.5px;
+      color: #0d1117;
     }
     .info-section p {
       margin: 0;
-      color: #4b5563;
+      color: #111827;
       line-height: 1.7;
       max-width: 780px;
+    }
+    .sign-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .sign-card {
+      border: 1.5px solid #0d1117;
+      border-radius: 10px;
+      padding: 12px;
+      background: #9ef01a;
+      color: #0d1117;
+    }
+    .sign-card span {
+      font-size: 13px;
+      color: #1f2937;
     }
 
     /* Footer */
     .site-footer {
-      border-top: 1.5px solid #e5e7eb;
-      background: #f9fafb;
-      margin-top: 24px;
+      background: #9ef01a;
+      color: #0d1117;
     }
     .footer-inner {
       max-width: 1280px;
@@ -337,13 +461,13 @@
       grid-template-columns: 1.4fr 1fr 1fr 1fr;
       gap: 32px;
       padding-bottom: 36px;
-      border-bottom: 1.5px solid #e5e7eb;
+      border-bottom: 1.5px solid rgba(13, 17, 23, 0.22);
     }
     .footer-brand-desc {
       margin: 14px 0 0;
       font-size: 14px;
       line-height: 1.6;
-      color: #4b5563;
+      color: #111827;
       max-width: 280px;
     }
     .footer-col h3 {
@@ -368,7 +492,7 @@
       padding: 0;
       font: inherit;
       font-size: 14px;
-      color: #4b5563;
+      color: #111827;
       text-decoration: none;
       cursor: pointer;
       text-align: left;
@@ -386,22 +510,23 @@
       border: 2px solid #0d1117;
       border-radius: 10px;
       padding: 9px 14px;
-      background: #ffffff;
-      color: #0d1117 !important;
+      background: #0d1117;
+      color: #9ef01a !important;
       font-size: 14px;
       font-weight: 600;
       text-decoration: none !important;
-      transition: background 0.15s ease, transform 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
     }
     .github-btn:hover {
-      background: #9ef01a;
+      background: #ffffff;
+      color: #0d1117 !important;
       transform: translateY(-1px);
     }
     .footer-bottom {
       padding-top: 24px;
       text-align: center;
       font-size: 13px;
-      color: #6b7280;
+      color: #111827;
       line-height: 1.7;
     }
     .footer-bottom .privacy-trigger {
@@ -412,13 +537,14 @@
       padding: 0;
       font: inherit;
       font-size: 13px;
-      color: #374151;
+      color: #0d1117;
+      font-weight: 600;
       text-decoration: underline;
       text-underline-offset: 3px;
       cursor: pointer;
     }
     .footer-bottom .privacy-trigger:hover {
-      color: #0d1117;
+      opacity: 0.75;
     }
 
     /* Back to Top Button */
@@ -430,7 +556,7 @@
       height: 46px;
       border-radius: 50%;
       background: #0d1117;
-      color: #ffffff;
+      color: #9ef01a;
       border: 2px solid #0d1117;
       font-size: 20px;
       font-weight: 700;
@@ -451,7 +577,7 @@
       transform: translateY(0);
     }
     .back-to-top:hover {
-      background: #9ef01a;
+      background: #ffffff;
       color: #0d1117;
     }
 
@@ -473,6 +599,7 @@
       width: 100%;
       max-width: 480px;
       background: #ffffff;
+      color: #0d1117;
       border: 2.5px solid #0d1117;
       border-radius: 18px;
       padding: 24px;
@@ -510,6 +637,101 @@
       padding-left: 20px;
     }
 
+    /* Dark Mode Overrides */
+    body.dark-mode {
+      background: #0d1117;
+      color: #f3f4f6;
+    }
+    body.dark-mode .topbar {
+      background: #0d1117;
+      border-bottom-color: #262c36;
+    }
+    body.dark-mode .logo {
+      color: #f3f4f6;
+    }
+    body.dark-mode .nav-links a {
+      color: #e5e7eb;
+    }
+    body.dark-mode .launch-btn,
+    body.dark-mode .settings-btn {
+      background: #161b22;
+      color: #f3f4f6;
+      border-color: #9ef01a;
+    }
+    body.dark-mode .settings-btn:hover {
+      background: #9ef01a;
+      color: #0d1117;
+    }
+    body.dark-mode .settings-panel {
+      background: #161b22;
+      color: #f3f4f6;
+      border-color: #9ef01a;
+    }
+    body.dark-mode .settings-label {
+      color: #9ca3af;
+    }
+    body.dark-mode .lang-btn,
+    body.dark-mode .theme-toggle-row {
+      background: #0d1117;
+      color: #f3f4f6;
+      border-color: #374151;
+    }
+    body.dark-mode .lang-btn.active {
+      background: #9ef01a;
+      color: #0d1117;
+      border-color: #9ef01a;
+    }
+    body.dark-mode .status-pill {
+      background: #161b22;
+      color: #f3f4f6;
+      border-color: #374151;
+    }
+    body.dark-mode .hero-title {
+      color: #f9fafb;
+    }
+    body.dark-mode .hero-desc {
+      color: #d1d5db;
+    }
+    body.dark-mode .try-btn {
+      background: #9ef01a;
+      color: #0d1117;
+    }
+    body.dark-mode .try-btn:hover {
+      background: #b5f547;
+    }
+    body.dark-mode .how-link {
+      color: #f3f4f6;
+    }
+    body.dark-mode .demo-frame {
+      background: #161b22;
+      border-color: #374151;
+    }
+    body.dark-mode .bracket {
+      border-color: #9ef01a;
+    }
+    body.dark-mode .star-dark {
+      color: #f3f4f6;
+    }
+    body.dark-mode .waveform-box {
+      background: #0d1117;
+      border-color: #9ef01a;
+    }
+    body.dark-mode .waveform-box span {
+      background: #9ef01a;
+    }
+    body.dark-mode .modal-card {
+      background: #161b22;
+      color: #f3f4f6;
+      border-color: #9ef01a;
+    }
+    body.dark-mode .modal-header h3,
+    body.dark-mode .modal-close {
+      color: #f3f4f6;
+    }
+    body.dark-mode .modal-body {
+      color: #d1d5db;
+    }
+
     @media (max-width: 920px) {
       .hero {
         grid-template-columns: 1fr;
@@ -535,6 +757,10 @@
       .footer-grid {
         grid-template-columns: 1fr;
       }
+      .launch-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -547,11 +773,37 @@
       </a>
       <div class="nav-group">
         <nav class="nav-links">
-          <a href="#how-to-use">How to Use</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#live-demo">Live Demo</a>
+          <a href="#how-to-use" data-i18n="navHowToUse">How to Use</a>
+          <a href="#how-it-works" data-i18n="navHowItWorks">How It Works</a>
+          <a href="#live-demo" data-i18n="navLiveDemo">Live Demo</a>
         </nav>
-        <a class="launch-btn" href="./hand_skeleton.html">Launch Translator</a>
+        <a class="launch-btn" href="./hand_skeleton.html" data-i18n="launchBtn">Launch Translator</a>
+
+        <button type="button" class="settings-btn" id="settingsBtn" aria-label="Settings" aria-expanded="false" title="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Settings">
+          <div class="settings-title" data-i18n="settingsTitle">Settings</div>
+          <div class="settings-group">
+            <span class="settings-label" data-i18n="languageLabel">Language</span>
+            <div class="lang-options">
+              <button type="button" class="lang-btn active" data-lang="en">English</button>
+              <button type="button" class="lang-btn" data-lang="zh">华文</button>
+              <button type="button" class="lang-btn" data-lang="ms">Bahasa</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <span class="settings-label" data-i18n="themeLabel">Appearance</span>
+            <button type="button" class="theme-toggle-row" id="darkModeToggle">
+              <span data-i18n="darkModeText">Dark Mode</span>
+              <span class="theme-pill" id="themeStatusBadge">OFF</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -560,19 +812,19 @@
     <div>
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span>REAL-TIME CAMERA TRANSLATION</span>
+        <span data-i18n="statusPill">REAL-TIME CAMERA TRANSLATION</span>
       </div>
-      <h1 class="hero-title">
+      <h1 class="hero-title" id="heroTitle">
         Bridging silence<br />
         into <span class="shared-mark">shared</span><br />
         conversation
       </h1>
-      <p class="hero-desc">
+      <p class="hero-desc" data-i18n="heroDesc">
         ViSign uses real-time camera tracking to translate sign language into readable text and spoken audio—making everyday communication effortless across ASL, BIM, and BSL.
       </p>
       <div class="hero-actions">
-        <a class="try-btn" href="./hand_skeleton.html">Try Live Translator</a>
-        <a class="how-link" href="#how-to-use">How to Use</a>
+        <a class="try-btn" href="./hand_skeleton.html" data-i18n="tryBtn">Try Live Translator</a>
+        <a class="how-link" href="#how-to-use" data-i18n="howLink">How to Use</a>
       </div>
     </div>
 
@@ -613,65 +865,107 @@
     </div>
   </main>
 
-  <section class="info-section" id="how-to-use">
-    <h2>How to Use</h2>
-    <p>Click <strong>Launch Translator</strong> or <strong>Try Live Translator</strong> to open <code>hand_skeleton.html</code>, allow camera access or upload a hand photo, hold your sign steady, and use the text controls or voice readout.</p>
-  </section>
+  <div class="lower-green-zone">
+    <section class="info-section" id="why-visign">
+      <h2 data-i18n="whyTitle">Why ViSign</h2>
+      <p data-i18n="whyDesc">
+        We created ViSign to make sign language recognition and everyday communication more accessible directly in the browser—without requiring heavy installation. By combining hand tracking with readable text and voice output, ViSign helps users practice basic signs and bridge communication gaps across everyday situations.
+      </p>
+    </section>
 
-  <section class="info-section" id="how-it-works">
-    <h2>How It Works</h2>
-    <p>Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into letters, phrases, readable text, and spoken audio.</p>
-  </section>
+    <section class="info-section" id="how-to-use">
+      <h2 data-i18n="howUseTitle">How to Use</h2>
+      <p data-i18n="howUseDesc">
+        Click Launch Translator or Try Live Translator to open hand_skeleton.html, allow camera access or upload a hand photo, hold your sign steady, and use the text controls or voice readout.
+      </p>
+    </section>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-grid">
-        <div>
-          <a class="logo" href="./index.html">
-            <span class="logo-hand-box" aria-hidden="true">✋</span>
-            <span>Vi</span><span class="logo-sign">Sign</span>
-          </a>
-          <p class="footer-brand-desc">
-            Real-time browser-based sign language recognition and translation into readable text and speech.
-          </p>
+    <section class="info-section" id="how-it-works">
+      <h2 data-i18n="howWorksTitle">How It Works</h2>
+      <p data-i18n="howWorksDesc">
+        Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into letters, phrases, readable text, and spoken audio.
+      </p>
+    </section>
+
+    <section class="info-section" id="basic-signs">
+      <h2 data-i18n="signsTitle">Basic Sign Language Reference (A–Z)</h2>
+      <p data-i18n="signsDesc">
+        Fingerspelling (A–Z) is a helpful starting point for spelling names, short words, and beginners learning hand shapes. Regional sign languages (such as ASL, BIM, and BSL) can vary in usage, and supported gestures depend on what is configured in hand_skeleton.html.
+      </p>
+      <div class="sign-grid">
+        <div class="sign-card">
+          <strong>A – E</strong><br />
+          <span data-i18n="grpAE">Foundational closed &amp; pointed hand shapes</span>
         </div>
-
-        <div class="footer-col">
-          <h3>ViSign</h3>
-          <ul>
-            <li><a href="./index.html">Home</a></li>
-            <li><a href="./hand_skeleton.html">Live Translator</a></li>
-            <li><a href="#how-to-use">How to Use</a></li>
-            <li><a href="#how-it-works">How It Works</a></li>
-          </ul>
+        <div class="sign-card">
+          <strong>F – J</strong><br />
+          <span data-i18n="grpFJ">Finger spreads, horizontal/angled points &amp; J motion</span>
         </div>
-
-        <div class="footer-col">
-          <h3>Project</h3>
-          <ul>
-            <li><a href="https://github.com/iwen0421/ViSign" target="_blank" rel="noopener noreferrer">Source Code</a></li>
-            <li><button type="button" class="footer-link-btn" id="openPrivacyFooter">Privacy Policy</button></li>
-          </ul>
+        <div class="sign-card">
+          <strong>K – O</strong><br />
+          <span data-i18n="grpKO">Two-finger, L, M/N &amp; rounded O shapes</span>
         </div>
-
-        <div class="footer-col">
-          <h3>Repository</h3>
-          <a class="github-btn" href="https://github.com/iwen0421/ViSign" target="_blank" rel="noopener noreferrer">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-            </svg>
-            <span>GitHub</span>
-          </a>
+        <div class="sign-card">
+          <strong>P – T</strong><br />
+          <span data-i18n="grpPT">Downward points, crossed fingers &amp; thumb-tucked fists</span>
+        </div>
+        <div class="sign-card">
+          <strong>U – Z</strong><br />
+          <span data-i18n="grpUZ">Paired/V/W fingers, hooked X, Y &amp; Z trace</span>
         </div>
       </div>
+    </section>
 
-      <div class="footer-bottom">
-        <div>Copyright &copy; 2027 ViSign. All rights reserved.</div>
-        <div>Built for E-Inovasi Competition</div>
-        <button type="button" class="privacy-trigger" id="openPrivacyBottom">Privacy Policy</button>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-grid">
+          <div>
+            <a class="logo" href="./index.html">
+              <span class="logo-hand-box" aria-hidden="true">✋</span>
+              <span>Vi</span><span class="logo-sign">Sign</span>
+            </a>
+            <p class="footer-brand-desc" data-i18n="footerDesc">
+              Real-time browser-based sign language recognition and translation into readable text and speech.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>ViSign</h3>
+            <ul>
+              <li><a href="./index.html" data-i18n="footHome">Home</a></li>
+              <li><a href="./hand_skeleton.html" data-i18n="footTranslator">Live Translator</a></li>
+              <li><a href="#how-to-use" data-i18n="navHowToUse">How to Use</a></li>
+              <li><a href="#how-it-works" data-i18n="navHowItWorks">How It Works</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="footProject">Project</h3>
+            <ul>
+              <li><a href="https://github.com/iwen0421/ViSign" target="_blank" rel="noopener noreferrer" data-i18n="footSource">Source Code</a></li>
+              <li><button type="button" class="footer-link-btn" id="openPrivacyFooter" data-i18n="privacyTitle">Privacy Policy</button></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="footRepo">Repository</h3>
+            <a class="github-btn" href="https://github.com/iwen0421/ViSign" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>Copyright &copy; 2027 ViSign. All rights reserved.</div>
+          <div data-i18n="footComp">Built for E-Inovasi Competition</div>
+          <button type="button" class="privacy-trigger" id="openPrivacyBottom" data-i18n="privacyTitle">Privacy Policy</button>
+        </div>
       </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <!-- Back to top button -->
   <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Back to top" title="Back to top">↑</button>
@@ -680,26 +974,209 @@
   <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="privacyTitle">Privacy Policy</h3>
+        <h3 id="privacyTitle" data-i18n="privacyTitle">Privacy Policy</h3>
         <button type="button" class="modal-close" id="closePrivacyBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        ViSign is designed to run directly in your browser with privacy in mind:
+        <span data-i18n="privacyIntro">ViSign is designed to run directly in your browser with privacy in mind:</span>
         <ul>
-          <li>Camera video frames and uploaded images are processed locally for hand tracking and recognition.</li>
-          <li>No video recordings or personal photos are stored or sent to a backend server.</li>
-          <li>Preferences (such as language or mirror settings) are saved only in your browser's local storage.</li>
+          <li data-i18n="privacyB1">Camera video frames and uploaded images are processed locally for hand tracking and recognition.</li>
+          <li data-i18n="privacyB2">No video recordings or personal photos are stored or sent to a backend server.</li>
+          <li data-i18n="privacyB3">Preferences (such as language or theme settings) are saved only in your browser's local storage.</li>
         </ul>
       </div>
     </div>
   </div>
 
   <script>
+    const translations = {
+      en: {
+        navHowToUse: "How to Use",
+        navHowItWorks: "How It Works",
+        navLiveDemo: "Live Demo",
+        launchBtn: "Launch Translator",
+        settingsTitle: "Settings",
+        languageLabel: "Language",
+        themeLabel: "Appearance",
+        darkModeText: "Dark Mode",
+        statusPill: "REAL-TIME CAMERA TRANSLATION",
+        heroHtml: 'Bridging silence<br />into <span class="shared-mark">shared</span><br />conversation',
+        heroDesc: "ViSign uses real-time camera tracking to translate sign language into readable text and spoken audio—making everyday communication effortless across ASL, BIM, and BSL.",
+        tryBtn: "Try Live Translator",
+        howLink: "How to Use",
+        whyTitle: "Why ViSign",
+        whyDesc: "We created ViSign to make sign language recognition and everyday communication more accessible directly in the browser—without requiring heavy installation. By combining hand tracking with readable text and voice output, ViSign helps users practice basic signs and bridge communication gaps across everyday situations.",
+        howUseTitle: "How to Use",
+        howUseDesc: "Click Launch Translator or Try Live Translator to open hand_skeleton.html, allow camera access or upload a hand photo, hold your sign steady, and use the text controls or voice readout.",
+        howWorksTitle: "How It Works",
+        howWorksDesc: "Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into letters, phrases, readable text, and spoken audio.",
+        signsTitle: "Basic Sign Language Reference (A–Z)",
+        signsDesc: "Fingerspelling (A–Z) is a helpful starting point for spelling names, short words, and beginners learning hand shapes. Regional sign languages (such as ASL, BIM, and BSL) can vary in usage, and supported gestures depend on what is configured in hand_skeleton.html.",
+        grpAE: "Foundational closed & pointed hand shapes",
+        grpFJ: "Finger spreads, horizontal/angled points & J motion",
+        grpKO: "Two-finger, L, M/N & rounded O shapes",
+        grpPT: "Downward points, crossed fingers & thumb-tucked fists",
+        grpUZ: "Paired/V/W fingers, hooked X, Y & Z trace",
+        footerDesc: "Real-time browser-based sign language recognition and translation into readable text and speech.",
+        footHome: "Home",
+        footTranslator: "Live Translator",
+        footProject: "Project",
+        footSource: "Source Code",
+        footRepo: "Repository",
+        footComp: "Built for E-Inovasi Competition",
+        privacyTitle: "Privacy Policy",
+        privacyIntro: "ViSign is designed to run directly in your browser with privacy in mind:",
+        privacyB1: "Camera video frames and uploaded images are processed locally for hand tracking and recognition.",
+        privacyB2: "No video recordings or personal photos are stored or sent to a backend server.",
+        privacyB3: "Preferences (such as language or theme settings) are saved only in your browser's local storage."
+      },
+      zh: {
+        navHowToUse: "使用说明",
+        navHowItWorks: "工作原理",
+        navLiveDemo: "实时演示",
+        launchBtn: "打开翻译页",
+        settingsTitle: "设置",
+        languageLabel: "语言",
+        themeLabel: "外观模式",
+        darkModeText: "深色模式",
+        statusPill: "实时摄像头手语翻译",
+        heroHtml: '让无声手势<br />化作<span class="shared-mark">顺畅</span><br />日常交流',
+        heroDesc: "ViSign 通过实时摄像头手势追踪将手语转换为可读文本与语音播报，帮助在 ASL、BIM 与 BSL 等场景中更轻松地交流。",
+        tryBtn: "立即体验翻译",
+        howLink: "查看使用说明",
+        whyTitle: "制作初衷",
+        whyDesc: "我们制作 ViSign 的初衷，是希望无需繁琐安装，直接在浏览器中提供轻量的手语识别与沟通辅助工具。结合手势追踪、文本拼接与语音朗读，帮助新手练习基础手语并拉近日常交流的距离。",
+        howUseTitle: "使用说明",
+        howUseDesc: "点击“打开翻译页”或“立即体验翻译”进入 hand_skeleton.html，授权摄像头或上传手部图片，保持手势清晰稳定，即可查看识别文本并使用编辑或语音朗读功能。",
+        howWorksTitle: "工作原理",
+        howWorksDesc: "摄像头画面或上传图片中的手部关键点会在浏览器端进行检测与分类，映射为字母、短语、可读文本及语音输出。",
+        signsTitle: "基础手语参考（A–Z）",
+        signsDesc: "字母指拼（A–Z）适合拼读名字、简短词汇以及初学者熟悉手型。不同地区手语（如 ASL、BIM、BSL）存在差异，实际可识别手势以 hand_skeleton.html 配置为准。",
+        grpAE: "基础握拳与指尖指向手型",
+        grpFJ: "张指、横斜指向与 J 轨迹手势",
+        grpKO: "双指、L 型、M/N 与圆形 O 手型",
+        grpPT: "朝下指向、交叉手指与拇指内扣拳型",
+        grpUZ: "并指/V/W、钩状 X、Y 与 Z 轨迹",
+        footerDesc: "基于浏览器的实时手语识别与文本、语音转换工具。",
+        footHome: "首页",
+        footTranslator: "手语翻译页",
+        footProject: "项目相关",
+        footSource: "源代码",
+        footRepo: "代码仓库",
+        footComp: "为 E-Inovasi 赛事制作",
+        privacyTitle: "隐私政策",
+        privacyIntro: "ViSign 在设计上注重本地隐私保护，直接在浏览器中运行：",
+        privacyB1: "摄像头画面与上传图片仅在本地用于手势检测与识别。",
+        privacyB2: "不会录制视频或将个人照片上传、存储至后端服务器。",
+        privacyB3: "语言与主题等偏好设置仅保存在当前浏览器的本地存储中。"
+      },
+      ms: {
+        navHowToUse: "Cara Guna",
+        navHowItWorks: "Cara Berfungsi",
+        navLiveDemo: "Demo Langsung",
+        launchBtn: "Buka Penterjemah",
+        settingsTitle: "Tetapan",
+        languageLabel: "Bahasa",
+        themeLabel: "Penampilan",
+        darkModeText: "Mod Gelap",
+        statusPill: "TERJEMAHAN KAMERA MASA NYATA",
+        heroHtml: 'Menghubungkan<br />isyarat ke <span class="shared-mark">perbualan</span><br />harian',
+        heroDesc: "ViSign menggunakan penjejakan kamera masa nyata untuk menterjemah bahasa isyarat kepada teks dan audio pertuturan bagi memudahkan komunikasi ASL, BIM, dan BSL.",
+        tryBtn: "Cuba Penterjemah",
+        howLink: "Cara Guna",
+        whyTitle: "Mengapa ViSign",
+        whyDesc: "ViSign dibina agar pengecaman bahasa isyarat dan komunikasi harian lebih mudah diakses terus dalam pelayar tanpa pemasangan yang rumit, melalui penjejakan tangan, teks, dan output suara.",
+        howUseTitle: "Cara Guna",
+        howUseDesc: "Klik Buka Penterjemah atau Cuba Penterjemah untuk ke hand_skeleton.html, benarkan akses kamera atau muat naik gambar tangan, kekalkan isyarat dengan jelas, dan gunakan kawalan teks atau suara.",
+        howWorksTitle: "Cara Berfungsi",
+        howWorksDesc: "Titik rujukan tangan diproses terus dalam pelayar daripada bingkai kamera atau gambar yang dimuat naik dan dipetakan kepada huruf, frasa, teks, serta audio.",
+        signsTitle: "Rujukan Asas Bahasa Isyarat (A–Z)",
+        signsDesc: "Ejaan jari (A–Z) sesuai untuk mengeja nama, kata pendek, dan latihan asas bentuk tangan. Bahasa isyarat berbeza mengikut wilayah (seperti ASL, BIM, dan BSL), dan isyarat yang disokong bergantung pada konfigurasi hand_skeleton.html.",
+        grpAE: "Bentuk tangan tertutup & tuding asas",
+        grpFJ: "Bukaan jari, tuding mendatar/condong & gerak J",
+        grpKO: "Dua jari, bentuk L, M/N & O bulat",
+        grpPT: "Tuding ke bawah, jari bersilang & genggam ibu jari",
+        grpUZ: "Jari berpasangan/V/W, X berkait, Y & surihan Z",
+        footerDesc: "Pengecaman bahasa isyarat dan terjemahan ke teks serta suara berasaskan pelayar.",
+        footHome: "Utama",
+        footTranslator: "Penterjemah Langsung",
+        footProject: "Projek",
+        footSource: "Kod Sumber",
+        footRepo: "Repositori",
+        footComp: "Dibina untuk Pertandingan E-Inovasi",
+        privacyTitle: "Dasar Privasi",
+        privacyIntro: "ViSign direka untuk berjalan terus dalam pelayar dengan mengutamakan privasi:",
+        privacyB1: "Bingkai video kamera dan gambar yang dimuat naik diproses secara setempat untuk penjejakan dan pengecaman tangan.",
+        privacyB2: "Tiada rakaman video atau foto peribadi disimpan atau dihantar ke pelayan luaran.",
+        privacyB3: "Tetapan pilihan seperti bahasa atau tema hanya disimpan dalam storan setempat pelayar anda."
+      }
+    };
+
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const langBtns = document.querySelectorAll(".lang-btn");
+    const darkModeToggle = document.getElementById("darkModeToggle");
+    const themeStatusBadge = document.getElementById("themeStatusBadge");
+    const heroTitle = document.getElementById("heroTitle");
+
     const backToTopBtn = document.getElementById("backToTopBtn");
     const privacyModal = document.getElementById("privacyModal");
     const openPrivacyFooter = document.getElementById("openPrivacyFooter");
     const openPrivacyBottom = document.getElementById("openPrivacyBottom");
     const closePrivacyBtn = document.getElementById("closePrivacyBtn");
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang === "zh" ? "zh-Hans" : (lang === "ms" ? "ms" : "en");
+      if (heroTitle) {
+        heroTitle.innerHTML = dict.heroHtml;
+      }
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+      langBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+      });
+      try {
+        localStorage.setItem("visign_lang", lang);
+      } catch (e) {}
+    }
+
+    function applyDarkMode(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      themeStatusBadge.textContent = isDark ? "ON" : "OFF";
+      try {
+        localStorage.setItem("visign_dark", isDark ? "1" : "0");
+      } catch (e) {}
+    }
+
+    settingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = settingsPanel.classList.toggle("open");
+      settingsBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    settingsPanel.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener("click", () => {
+      settingsPanel.classList.remove("open");
+      settingsBtn.setAttribute("aria-expanded", "false");
+    });
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.getAttribute("data-lang"));
+      });
+    });
+
+    darkModeToggle.addEventListener("click", () => {
+      applyDarkMode(!document.body.classList.contains("dark-mode"));
+    });
 
     window.addEventListener("scroll", () => {
       if (window.scrollY > 200) {
@@ -727,6 +1204,17 @@
     privacyModal.addEventListener("click", (e) => {
       if (e.target === privacyModal) closePrivacy();
     });
+
+    // Restore saved preferences
+    try {
+      const savedLang = localStorage.getItem("visign_lang");
+      if (savedLang && translations[savedLang]) {
+        applyLanguage(savedLang);
+      }
+      if (localStorage.getItem("visign_dark") === "1") {
+        applyDarkMode(true);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
