@@ -97,12 +97,13 @@
     .launch-btn:hover {
       background: #f8fafc;
     }
+    /* Borderless settings button */
     .settings-btn {
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      border: 2px solid #0d1117;
-      background: #ffffff;
+      border: none;
+      background: transparent;
       color: #0d1117;
       display: inline-flex;
       align-items: center;
@@ -422,26 +423,29 @@
       line-height: 1.7;
       max-width: 780px;
     }
-    .sign-chart-box {
+    .asl-svg-chart {
       margin-top: 20px;
-      max-width: 820px;
       border: 2px solid #0d1117;
       border-radius: 16px;
-      overflow: hidden;
+      padding: 16px;
       background: #ffffff;
-    }
-    .sign-chart-box img {
-      display: block;
-      width: 100%;
-      height: auto;
+      overflow-x: auto;
     }
 
-    /* Only Footer uses #9ef01a green */
+    /* Footer: text is always black (#0d1117) in both light and dark mode */
     .site-footer {
       background: #9ef01a;
       color: #0d1117;
       border-top: 2px solid #0d1117;
       margin-top: 24px;
+    }
+    .site-footer,
+    .site-footer h3,
+    .site-footer p,
+    .site-footer div,
+    .site-footer a:not(.github-btn),
+    .site-footer button:not(.github-btn) {
+      color: #0d1117 !important;
     }
     .footer-inner {
       max-width: 1280px;
@@ -459,14 +463,12 @@
       margin: 14px 0 0;
       font-size: 14px;
       line-height: 1.6;
-      color: #111827;
       max-width: 280px;
     }
     .footer-col h3 {
       margin: 0 0 14px;
       font-size: 14px;
       font-weight: 700;
-      color: #0d1117;
       letter-spacing: 0.02em;
     }
     .footer-col ul {
@@ -484,14 +486,12 @@
       padding: 0;
       font: inherit;
       font-size: 14px;
-      color: #111827;
       text-decoration: none;
       cursor: pointer;
       text-align: left;
     }
     .footer-col a:hover,
     .footer-link-btn:hover {
-      color: #0d1117;
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -518,7 +518,6 @@
       padding-top: 24px;
       text-align: center;
       font-size: 13px;
-      color: #111827;
       line-height: 1.7;
     }
     .footer-bottom .privacy-trigger {
@@ -529,7 +528,6 @@
       padding: 0;
       font: inherit;
       font-size: 13px;
-      color: #0d1117;
       font-weight: 600;
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -644,11 +642,14 @@
     body.dark-mode .nav-links a {
       color: #e5e7eb;
     }
-    body.dark-mode .launch-btn,
-    body.dark-mode .settings-btn {
+    body.dark-mode .launch-btn {
       background: #161b22;
       color: #f3f4f6;
       border-color: #9ef01a;
+    }
+    body.dark-mode .settings-btn {
+      background: transparent;
+      color: #f3f4f6;
     }
     body.dark-mode .settings-btn:hover {
       background: #9ef01a;
@@ -688,7 +689,7 @@
     body.dark-mode .info-section {
       border-top-color: #262c36;
     }
-    body.dark-mode .sign-chart-box {
+    body.dark-mode .asl-svg-chart {
       background: #161b22;
       border-color: #374151;
     }
@@ -812,7 +813,7 @@
     <div>
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span data-i18n="statusPill">REAL-TIME CAMERA TRANSLATION</span>
+        <span data-i18n="statusPill">REAL-TIME ASL CAMERA TRANSLATION</span>
       </div>
       <h1 class="hero-title" id="heroTitle">
         Bridging silence<br />
@@ -820,7 +821,7 @@
         conversation
       </h1>
       <p class="hero-desc" data-i18n="heroDesc">
-        ViSign uses real-time camera tracking to translate sign language into readable text and spoken audio—making everyday communication effortless across ASL, BIM, and BSL.
+        ViSign uses real-time camera tracking to translate American Sign Language (ASL) into readable text and spoken audio—making everyday communication effortless.
       </p>
       <div class="hero-actions">
         <a class="try-btn" href="./hand_skeleton.html" data-i18n="tryBtn">Try Live Translator</a>
@@ -868,42 +869,34 @@
   <section class="info-section" id="why-visign">
     <h2 data-i18n="whyTitle">Why ViSign</h2>
     <p data-i18n="whyDesc">
-      We created ViSign so sign language recognition and everyday communication can run directly in the browser without complex setup, turning hand gestures into readable text and spoken audio.
+      We created ViSign so ASL recognition and everyday communication can run directly in the browser without complex setup, turning hand gestures into readable text and spoken audio.
     </p>
   </section>
 
   <section class="info-section" id="how-to-use">
     <h2 data-i18n="howUseTitle">How to Use</h2>
     <p data-i18n="howUseDesc">
-      Click Launch Translator or Try Live Translator to open hand_skeleton.html, allow camera access or upload a hand photo, hold your sign steady, and use the text controls or voice readout.
+      Click Launch Translator or Try Live Translator to open hand_skeleton.html, allow camera access or upload a hand photo, hold your ASL sign steady, and use the text controls or voice readout.
     </p>
   </section>
 
   <section class="info-section" id="how-it-works">
     <h2 data-i18n="howWorksTitle">How It Works</h2>
     <p data-i18n="howWorksDesc">
-      Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into letters, phrases, readable text, and spoken audio.
+      Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into ASL letters, phrases, readable text, and spoken audio.
     </p>
   </section>
 
   <section class="info-section" id="basic-signs">
-    <h2 data-i18n="signsTitle">Basic Sign Language Reference (A–Z)</h2>
+    <h2 data-i18n="signsTitle">Basic ASL Sign Reference (A–Z)</h2>
     <p data-i18n="signsDesc">
-      Basic A–Z fingerspelling reference for learning hand shapes and spelling words in hand_skeleton.html.
+      Original SVG reference grid for ASL A–Z fingerspelling shapes and spelling words in hand_skeleton.html.
     </p>
-      <section class="info-section" id="basic-signs">
-    <h2 data-i18n="signsTitle">Basic Sign Language Reference (A–Z)</h2>
-    <p data-i18n="signsDesc">
-      Basic A–Z fingerspelling reference for learning hand shapes and spelling words in hand_skeleton.html.
-    </p>
-
-    <!-- 把下面整块代码放在这里 -->
-    <div class="asl-svg-chart" style="margin-top: 20px; border: 2px solid #0d1117; border-radius: 16px; padding: 16px; background: #ffffff; overflow-x: auto;">
+    <div class="asl-svg-chart">
       <svg viewBox="0 0 900 330" width="100%" role="img" aria-label="ASL A to Z fingerspelling reference grid">
         <g id="aslGridCells"></g>
       </svg>
     </div>
-
     <script>
       (function () {
         const container = document.getElementById("aslGridCells");
@@ -979,8 +972,6 @@
     </script>
   </section>
 
-  </section>
-
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-grid">
@@ -990,7 +981,7 @@
             <span>Vi</span><span class="logo-sign">Sign</span>
           </a>
           <p class="footer-brand-desc" data-i18n="footerDesc">
-            Real-time browser-based sign language recognition and translation into readable text and speech.
+            Real-time browser-based ASL sign language recognition and translation into readable text and speech.
           </p>
         </div>
 
@@ -1063,20 +1054,20 @@
         languageLabel: "Language",
         themeLabel: "Appearance",
         darkModeText: "Dark Mode",
-        statusPill: "REAL-TIME CAMERA TRANSLATION",
+        statusPill: "REAL-TIME ASL CAMERA TRANSLATION",
         heroHtml: 'Bridging silence<br />into <span class="shared-mark">shared</span><br />conversation',
-        heroDesc: "ViSign uses real-time camera tracking to translate sign language into readable text and spoken audio—making everyday communication effortless across ASL, BIM, and BSL.",
+        heroDesc: "ViSign uses real-time camera tracking to translate American Sign Language (ASL) into readable text and spoken audio—making everyday communication effortless.",
         tryBtn: "Try Live Translator",
         howLink: "How to Use",
         whyTitle: "Why ViSign",
-        whyDesc: "We created ViSign so sign language recognition and everyday communication can run directly in the browser without complex setup, turning hand gestures into readable text and spoken audio.",
+        whyDesc: "We created ViSign so ASL recognition and everyday communication can run directly in the browser without complex setup, turning hand gestures into readable text and spoken audio.",
         howUseTitle: "How to Use",
-        howUseDesc: "Click Launch Translator or Try Live Translator to open hand_skeleton.html, allow camera access or upload a hand photo, hold your sign steady, and use the text controls or voice readout.",
+        howUseDesc: "Click Launch Translator or Try Live Translator to open hand_skeleton.html, allow camera access or upload a hand photo, hold your ASL sign steady, and use the text controls or voice readout.",
         howWorksTitle: "How It Works",
-        howWorksDesc: "Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into letters, phrases, readable text, and spoken audio.",
-        signsTitle: "Basic Sign Language Reference (A–Z)",
-        signsDesc: "Basic A–Z fingerspelling reference for learning hand shapes and spelling words in hand_skeleton.html.",
-        footerDesc: "Real-time browser-based sign language recognition and translation into readable text and speech.",
+        howWorksDesc: "Hand landmarks are processed directly in your browser from camera frames or uploaded images and mapped into ASL letters, phrases, readable text, and spoken audio.",
+        signsTitle: "Basic ASL Sign Reference (A–Z)",
+        signsDesc: "Original SVG reference grid for ASL A–Z fingerspelling shapes and spelling words in hand_skeleton.html.",
+        footerDesc: "Real-time browser-based ASL sign language recognition and translation into readable text and speech.",
         footHome: "Home",
         footTranslator: "Live Translator",
         footProject: "Project",
@@ -1098,20 +1089,20 @@
         languageLabel: "语言",
         themeLabel: "外观模式",
         darkModeText: "深色模式",
-        statusPill: "实时摄像头手语翻译",
+        statusPill: "实时 ASL 摄像头手语翻译",
         heroHtml: '让无声手势<br />化作<span class="shared-mark">顺畅</span><br />日常交流',
-        heroDesc: "ViSign 通过实时摄像头手势追踪将手语转换为可读文本与语音播报，帮助在 ASL、BIM 与 BSL 等场景中更轻松地交流。",
+        heroDesc: "ViSign 通过实时摄像头手势追踪将美国手语（ASL）转换为可读文本与语音播报，让日常沟通更轻松。",
         tryBtn: "立即体验翻译",
         howLink: "查看使用说明",
         whyTitle: "制作初衷",
-        whyDesc: "我们制作 ViSign 的初衷，是希望无需繁琐安装，直接在浏览器中运行手语识别与沟通辅助，把识别结果变成可读文本和语音。",
+        whyDesc: "我们制作 ViSign 的初衷，是希望无需繁琐安装，直接在浏览器中运行 ASL 手语识别与沟通辅助，把识别结果变成可读文本和语音。",
         howUseTitle: "使用说明",
-        howUseDesc: "点击“打开翻译页”或“立即体验翻译”进入 hand_skeleton.html，授权摄像头或上传手部图片，保持手势清晰稳定，即可查看识别文本并使用编辑或语音朗读功能。",
+        howUseDesc: "点击“打开翻译页”或“立即体验翻译”进入 hand_skeleton.html，授权摄像头或上传手部图片，保持 ASL 手势清晰稳定，即可查看识别文本并使用编辑或语音朗读功能。",
         howWorksTitle: "工作原理",
-        howWorksDesc: "摄像头画面或上传图片中的手部关键点会在浏览器端进行检测与分类，映射为字母、短语、可读文本及语音输出。",
-        signsTitle: "基础手语参考（A–Z）",
-        signsDesc: "基础 A–Z 字母指拼参考，方便对照手型与在 hand_skeleton.html 中拼写单词。",
-        footerDesc: "基于浏览器的实时手语识别与文本、语音转换工具。",
+        howWorksDesc: "摄像头画面或上传图片中的手部关键点会在浏览器端进行检测与分类，映射为 ASL 字母、短语、可读文本及语音输出。",
+        signsTitle: "基础 ASL 手语参考（A–Z）",
+        signsDesc: "原创 SVG 字母网格参考，方便对照 ASL A–Z 指拼手型与在 hand_skeleton.html 中拼写单词。",
+        footerDesc: "基于浏览器的实时 ASL 手语识别与文本、语音转换工具。",
         footHome: "首页",
         footTranslator: "手语翻译页",
         footProject: "项目相关",
@@ -1133,20 +1124,20 @@
         languageLabel: "Bahasa",
         themeLabel: "Penampilan",
         darkModeText: "Mod Gelap",
-        statusPill: "TERJEMAHAN KAMERA MASA NYATA",
+        statusPill: "TERJEMAHAN KAMERA ASL MASA NYATA",
         heroHtml: 'Menghubungkan<br />isyarat ke <span class="shared-mark">perbualan</span><br />harian',
-        heroDesc: "ViSign menggunakan penjejakan kamera masa nyata untuk menterjemah bahasa isyarat kepada teks dan audio pertuturan bagi memudahkan komunikasi ASL, BIM, dan BSL.",
+        heroDesc: "ViSign menggunakan penjejakan kamera masa nyata untuk menterjemah Bahasa Isyarat Amerika (ASL) kepada teks dan audio pertuturan bagi memudahkan komunikasi harian.",
         tryBtn: "Cuba Penterjemah",
         howLink: "Cara Guna",
         whyTitle: "Mengapa ViSign",
-        whyDesc: "ViSign dibina supaya pengecaman bahasa isyarat dan komunikasi harian boleh dijalankan terus dalam pelayar tanpa pemasangan yang rumit, menukar isyarat tangan kepada teks dan suara.",
+        whyDesc: "ViSign dibina supaya pengecaman ASL dan komunikasi harian boleh dijalankan terus dalam pelayar tanpa pemasangan yang rumit, menukar isyarat tangan kepada teks dan suara.",
         howUseTitle: "Cara Guna",
-        howUseDesc: "Klik Buka Penterjemah atau Cuba Penterjemah untuk ke hand_skeleton.html, benarkan akses kamera atau muat naik gambar tangan, kekalkan isyarat dengan jelas, dan gunakan kawalan teks atau suara.",
+        howUseDesc: "Klik Buka Penterjemah atau Cuba Penterjemah untuk ke hand_skeleton.html, benarkan akses kamera atau muat naik gambar tangan, kekalkan isyarat ASL dengan jelas, dan gunakan kawalan teks atau suara.",
         howWorksTitle: "Cara Berfungsi",
-        howWorksDesc: "Titik rujukan tangan diproses terus dalam pelayar daripada bingkai kamera atau gambar yang dimuat naik dan dipetakan kepada huruf, frasa, teks, serta audio.",
-        signsTitle: "Rujukan Asas Bahasa Isyarat (A–Z)",
-        signsDesc: "Rujukan asas ejaan jari A–Z untuk mempelajari bentuk tangan dan mengeja perkataan dalam hand_skeleton.html.",
-        footerDesc: "Pengecaman bahasa isyarat dan terjemahan ke teks serta suara berasaskan pelayar.",
+        howWorksDesc: "Titik rujukan tangan diproses terus dalam pelayar daripada bingkai kamera atau gambar yang dimuat naik dan dipetakan kepada huruf ASL, frasa, teks, serta audio.",
+        signsTitle: "Rujukan Asas Isyarat ASL (A–Z)",
+        signsDesc: "Grid rujukan SVG asal bagi ejaan jari ASL A–Z untuk mempelajari bentuk tangan dan mengeja perkataan dalam hand_skeleton.html.",
+        footerDesc: "Pengecaman bahasa isyarat ASL dan terjemahan ke teks serta suara berasaskan pelayar.",
         footHome: "Utama",
         footTranslator: "Penterjemah Langsung",
         footProject: "Projek",
