@@ -1,529 +1,396 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ViSign 纯图像手势字母识别（无 MediaPipe）</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="./image_roi.js"></script>
+  <title>ViSign — Bridging silence into shared conversation</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --blue: #3b82f6;
-      --purple: #8b5cf6;
-      --red: #ef4444;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
     }
-    header {
-      max-width: 1120px;
-      margin: 0 auto 16px;
+    .navbar {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 36px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      border-bottom: 1.5px solid #e2e8f0;
     }
-    header h1 { margin: 0; font-size: 20px; }
-    .container {
-      max-width: 1120px;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 25px;
+      letter-spacing: -0.6px;
+    }
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: #a3e635;
+      border: 2px solid #0f172a;
+      border-radius: 9px;
+      font-size: 18px;
+    }
+    .brand-word {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 2px 7px 3px;
+      border-radius: 5px;
+      font-size: 21px;
+      line-height: 1.1;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-right a {
+      text-decoration: none;
+      color: #0f172a;
+    }
+    .nav-right a:hover {
+      opacity: 0.72;
+    }
+    .launch-btn {
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 600;
+      background: #ffffff;
+      color: #0f172a;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .launch-btn:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+    .hero {
+      max-width: 1260px;
       margin: 0 auto;
+      padding: 52px 36px 64px;
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 20px;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 48px;
+      align-items: center;
     }
     @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 20px 48px;
+        gap: 32px;
+      }
+      .navbar {
+        padding: 14px 20px;
+      }
+      .nav-links {
+        display: none;
+      }
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #000;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-    .roi-box {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 45%;
-      aspect-ratio: 1 / 1;
-      transform: translate(-50%, -50%);
-      border: 3px dashed var(--accent);
-      border-radius: 12px;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
-      pointer-events: none;
-    }
-    .roi-label {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.8);
-      padding: 4px 10px;
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid #0f172a;
       border-radius: 999px;
-      font-size: 12px;
-      color: var(--accent);
-      pointer-events: none;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
     }
-    .pred-bar {
-      margin-top: 12px;
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #84cc16;
+      border: 1px solid #0f172a;
+    }
+    h1 {
+      margin: 0 0 22px;
+      font-size: clamp(44px, 5.5vw, 70px);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -1.6px;
+    }
+    .highlight {
+      background: #a3e635;
+      padding: 0 8px 2px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .subtitle {
+      margin: 0 0 32px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: #334155;
+      max-width: 520px;
+    }
+    .actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-    }
-    .pred-char {
-      font-size: 40px;
-      font-weight: 800;
-      color: var(--accent);
-      min-width: 60px;
-      text-align: center;
-    }
-    .pred-info { flex: 1; margin-left: 12px; }
-    .pred-sub { font-size: 13px; color: var(--muted); }
-    .preview-thumb {
-      width: 64px;
-      height: 64px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #000;
-    }
-    .letter-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-    .letter-btn {
-      padding: 8px 4px;
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      text-align: center;
-    }
-    .letter-btn.active {
-      background: var(--blue);
-      border-color: #60a5fa;
-    }
-    .btn-row {
-      display: flex;
+      gap: 24px;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
     }
-    button.action {
-      padding: 9px 12px;
-      border: none;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-    }
-    button.action:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-green { background: var(--accent); color: #052e16; }
-    .btn-blue { background: var(--blue); }
-    .btn-purple { background: var(--purple); }
-    .btn-red { background: var(--red); }
-    .btn-gray { background: #475569; }
-    .status-box {
+    .try-btn {
+      display: inline-block;
       background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      min-height: 76px;
-      white-space: pre-line;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
-    .tip { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .try-btn:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+    .how-link {
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .illustration-box {
+      border: 2.5px solid #0f172a;
+      border-radius: 26px;
+      background: #f1f2f0;
+      aspect-ratio: 4 / 3;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .scanner-ring-outer {
+      width: 240px;
+      height: 240px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .scanner-ring-inner {
+      width: 176px;
+      height: 176px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .corner-bracket {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: #0f172a;
+      border-style: solid;
+    }
+    .tl { top: 26px; left: 26px; border-width: 3px 0 0 3px; }
+    .tr { top: 26px; right: 26px; border-width: 3px 3px 0 0; }
+    .bl { bottom: 26px; left: 26px; border-width: 0 0 3px 3px; }
+    .br { bottom: 26px; right: 26px; border-width: 0 3px 3px 0; }
+    .center-hand {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      background: #a3e635;
+      border: 2.5px solid #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      position: relative;
+    }
+    .center-hand::after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      right: 16px;
+      width: 16px;
+      height: 16px;
+      background: #65a30d;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+    }
+    .wave-bubble {
+      position: absolute;
+      bottom: 24%;
+      left: 9%;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: #0f172a;
+    }
+    .text-bubble {
+      position: absolute;
+      top: 19%;
+      right: 6%;
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .text-bubble-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #a3e635;
+    }
+    .text-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .text-lines span:first-child {
+      width: 58px;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      display: block;
+    }
+    .text-lines span:last-child {
+      width: 34px;
+      height: 5px;
+      border-radius: 999px;
+      background: #64748b;
+      display: block;
+    }
+    .sparkle {
+      position: absolute;
+      font-size: 26px;
+      color: #0f172a;
+      line-height: 1;
+    }
+    .sparkle-left { top: 27%; left: 26%; }
+    .sparkle-right { bottom: 25%; right: 24%; color: #a3e635; -webkit-text-stroke: 1.5px #0f172a; }
+    .info-section {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 48px 36px;
+      border-top: 1.5px solid #e2e8f0;
+    }
+    .info-section h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+    }
+    .info-section p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.7;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>ViSign 24 静态字母识别（纯图像 CNN，无 MediaPipe）</h1>
-    <div id="modelState" style="font-size: 13px; color: #94a3b8;">模型状态：未加载</div>
+  <header class="navbar">
+    <a class="brand" href="./index.html">
+      <span class="brand-icon" aria-hidden="true">✋</span>
+      <span>Vi</span><span class="brand-word">Sign</span>
+    </a>
+    <nav class="nav-right">
+      <div class="nav-links">
+        <a href="#how-to-use">How to Use</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#live-demo">Live Demo</a>
+      </div>
+      <a class="launch-btn" href="./hand_skeleton.html">Launch Translator</a>
+    </nav>
   </header>
 
-  <div class="container">
-    <!-- 左侧：摄像头与实时识别结果 -->
-    <div class="card">
-      <div class="stage">
-        <video id="video" autoplay playsinline muted></video>
-        <div class="roi-box"></div>
-        <div class="roi-label">请将单手手势置于虚线框内</div>
+  <main class="hero">
+    <div>
+      <div class="badge-pill">
+        <span class="badge-dot"></span>
+        <span>REAL-TIME CAMERA TRANSLATION</span>
       </div>
+      <h1>
+        Bridging silence<br />
+        into <span class="highlight">shared</span><br />
+        conversation
+      </h1>
+      <p class="subtitle">
+        ViSign uses real-time camera tracking to translate sign language into readable text and spoken audio—making everyday communication effortless across ASL, BIM, and BSL.
+      </p>
+      <div class="actions">
+        <a class="try-btn" href="./hand_skeleton.html">Try Live Translator</a>
+        <a class="how-link" href="#how-to-use">How to Use</a>
+      </div>
+    </div>
 
-      <div class="pred-bar">
-        <div class="pred-char" id="predChar">-</div>
-        <div class="pred-info">
-          <div id="predText" style="font-weight: 600;">等待开始实时识别</div>
-          <div class="pred-sub" id="predConf">置信度：-</div>
+    <div class="illustration-box" id="live-demo">
+      <div class="corner-bracket tl"></div>
+      <div class="corner-bracket tr"></div>
+      <div class="corner-bracket bl"></div>
+      <div class="corner-bracket br"></div>
+
+      <span class="sparkle sparkle-left" aria-hidden="true">✦</span>
+      <span class="sparkle sparkle-right" aria-hidden="true">✦</span>
+
+      <div class="scanner-ring-outer">
+        <div class="scanner-ring-inner">
+          <div class="center-hand" aria-hidden="true">✋</div>
         </div>
-        <img id="thumb" class="preview-thumb" alt="ROI" />
       </div>
 
-      <div class="btn-row" style="margin-top: 12px; margin-bottom: 0;">
-        <button class="action btn-green" id="togglePredBtn">开始 / 停止 实时识别</button>
-        <button class="action btn-gray" id="loadModelBtn">加载本地已存模型</button>
-        <button class="action btn-gray" id="exportModelBtn">导出模型文件</button>
-      </div>
-    </div>
-
-    <!-- 右侧：样本采集与训练 -->
-    <div class="card">
-      <div style="font-size: 14px; font-weight: 600;">1. 选择字母并采集样本（不含 J / Z）</div>
-      <div class="letter-grid" id="letterGrid"></div>
-
-      <div class="btn-row">
-        <button class="action btn-green" id="cap1Btn">采集当前帧 (+1)</button>
-        <button class="action btn-blue" id="cap5Btn">连采 5 帧 (+5)</button>
-        <button class="action btn-red" id="clearOneBtn">清空当前字母</button>
-        <button class="action btn-red" id="clearAllBtn">清空全部样本</button>
+      <div class="wave-bubble" aria-hidden="true">
+        <span class="wave-bar" style="height: 8px;"></span>
+        <span class="wave-bar" style="height: 14px;"></span>
+        <span class="wave-bar" style="height: 20px;"></span>
+        <span class="wave-bar" style="height: 12px;"></span>
+        <span class="wave-bar" style="height: 18px;"></span>
+        <span class="wave-bar" style="height: 9px;"></span>
       </div>
 
-      <div style="font-size: 14px; font-weight: 600; margin-top: 8px;">2. 浏览器端训练 CNN 并自动保存</div>
-      <div class="btn-row" style="margin-top: 8px;">
-        <button class="action btn-purple" id="trainBtn">开始训练并保存模型</button>
-      </div>
-
-      <div class="status-box" id="statusBox">正在初始化摄像头...</div>
-      <div class="tip">
-        建议：先挑 3 个差别大的字母（如 A、B、C）各采 25–40 张测试；训练会自动保存到浏览器 IndexedDB，刷新页面后可直接点“加载本地已存模型”继续识别。
+      <div class="text-bubble" aria-hidden="true">
+        <span class="text-bubble-dot"></span>
+        <div class="text-lines">
+          <span></span>
+          <span></span>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <script>
-    // 24 个静态字母（不含 J / Z）
-    const LABELS = [
-      'A', 'B', 'C', 'D', 'E', 'F',
-      'G', 'H', 'I', 'K', 'L', 'M',
-      'N', 'O', 'P', 'Q', 'R', 'S',
-      'T', 'U', 'V', 'W', 'X', 'Y'
-    ];
-    const MODEL_KEY = 'indexeddb://visign-cnn-model';
-    const META_KEY = 'visign-cnn-active-labels';
-    const IMG_SIZE = window.ViSignROI.IMG_SIZE;
+  <section class="info-section" id="how-to-use">
+    <h2>How to Use</h2>
+    <p>Click <strong>Launch Translator</strong> or <strong>Try Live Translator</strong> to open the translator, allow camera access or upload a hand photo, hold your sign steady, and use text controls or speech output.</p>
+  </section>
 
-    const video = document.getElementById('video');
-    const thumb = document.getElementById('thumb');
-    const letterGrid = document.getElementById('letterGrid');
-    const statusBox = document.getElementById('statusBox');
-    const modelState = document.getElementById('modelState');
-    const predChar = document.getElementById('predChar');
-    const predText = document.getElementById('predText');
-    const predConf = document.getElementById('predConf');
-
-    let selectedLabel = 'A';
-    let samples = []; // { data: Float32Array, label: string }
-    let model = null;
-    let activeLabels = []; // 当前模型实际训练过的类别列表
-    let predicting = false;
-    let predHistory = []; // 用于多数投票防抖
-
-    function logStatus(msg) {
-      statusBox.textContent = msg;
-    }
-
-    function updateModelState() {
-      if (model && activeLabels.length > 0) {
-        modelState.textContent = `模型状态：已就绪（${activeLabels.length} 类：${activeLabels.join(', ')}）`;
-        modelState.style.color = '#34d399';
-      } else {
-        modelState.textContent = '模型状态：未加载';
-        modelState.style.color = '#94a3b8';
-      }
-    }
-
-    function renderLetterButtons() {
-      letterGrid.innerHTML = '';
-      LABELS.forEach(label => {
-        const count = samples.filter(s => s.label === label).length;
-        const btn = document.createElement('button');
-        btn.className = 'letter-btn' + (label === selectedLabel ? ' active' : '');
-        btn.textContent = `${label} (${count})`;
-        btn.onclick = () => {
-          selectedLabel = label;
-          renderLetterButtons();
-        };
-        letterGrid.appendChild(btn);
-      });
-    }
-
-    async function initCamera() {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, facingMode: 'user' },
-        audio: false
-      });
-      video.srcObject = stream;
-      await video.play();
-      logStatus('摄像头已就绪。请把单手放入虚线框内，先采集样本或加载已有模型。');
-      await tryLoadSavedModel(true);
-    }
-
-    function captureOne(label) {
-      const data = window.ViSignROI.captureFrame(video);
-      thumb.src = window.ViSignROI.getPreviewDataUrl();
-      samples.push({ data, label });
-      renderLetterButtons();
-      logStatus(`已采集字母 ${label}，当前总样本数：${samples.length}`);
-    }
-
-    document.getElementById('cap1Btn').onclick = () => captureOne(selectedLabel);
-
-    document.getElementById('cap5Btn').onclick = async () => {
-      for (let i = 0; i < 5; i++) {
-        captureOne(selectedLabel);
-        await new Promise(r => setTimeout(r, 180));
-      }
-      logStatus(`已完成 ${selectedLabel} 连采 5 帧，当前总样本数：${samples.length}`);
-    };
-
-    document.getElementById('clearOneBtn').onclick = () => {
-      samples = samples.filter(s => s.label !== selectedLabel);
-      renderLetterButtons();
-      logStatus(`已清空字母 ${selectedLabel} 的样本，剩余总样本数：${samples.length}`);
-    };
-
-    document.getElementById('clearAllBtn').onclick = () => {
-      samples = [];
-      renderLetterButtons();
-      logStatus('已清空全部样本。');
-    };
-
-    function buildCNN(numClasses) {
-      const m = tf.sequential();
-      m.add(tf.layers.conv2d({
-        inputShape: [IMG_SIZE, IMG_SIZE, 3],
-        filters: 16,
-        kernelSize: 3,
-        padding: 'same',
-        activation: 'relu'
-      }));
-      m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
-
-      m.add(tf.layers.conv2d({
-        filters: 32,
-        kernelSize: 3,
-        padding: 'same',
-        activation: 'relu'
-      }));
-      m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
-
-      m.add(tf.layers.conv2d({
-        filters: 48,
-        kernelSize: 3,
-        padding: 'same',
-        activation: 'relu'
-      }));
-      m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
-
-      m.add(tf.layers.flatten());
-      m.add(tf.layers.dense({ units: 96, activation: 'relu' }));
-      m.add(tf.layers.dropout({ rate: 0.3 }));
-      m.add(tf.layers.dense({ units: numClasses, activation: 'softmax' }));
-
-      m.compile({
-        optimizer: tf.train.adam(0.001),
-        loss: 'categoricalCrossentropy',
-        metrics: ['accuracy']
-      });
-      return m;
-    }
-
-    document.getElementById('trainBtn').onclick = async () => {
-      // 仅用当前有样本的字母进行训练（支持先用 3 个字母测试）
-      const presentLabels = LABELS.filter(l => samples.some(s => s.label === l));
-      if (presentLabels.length < 2) {
-        logStatus('请至少为 2 个不同的字母采集样本再训练。');
-        return;
-      }
-      if (samples.length < presentLabels.length * 5) {
-        logStatus('样本偏少，建议每个字母至少采集 15–30 张再训练。');
-      }
-
-      predicting = false;
-      const trainBtn = document.getElementById('trainBtn');
-      trainBtn.disabled = true;
-
-      try {
-        const labelToIdx = Object.fromEntries(presentLabels.map((l, i) => [l, i]));
-        const total = samples.length;
-        const frameLen = IMG_SIZE * IMG_SIZE * 3;
-        const xsArr = new Float32Array(total * frameLen);
-        const ysIdx = new Int32Array(total);
-
-        // 先打乱顺序，保证验证集分布均匀
-        const shuffled = samples.slice().sort(() => Math.random() - 0.5);
-        shuffled.forEach((s, i) => {
-          xsArr.set(s.data, i * frameLen);
-          ysIdx[i] = labelToIdx[s.label];
-        });
-
-        const xs = tf.tensor4d(xsArr, [total, IMG_SIZE, IMG_SIZE, 3]);
-        const ys = tf.oneHot(tf.tensor1d(ysIdx, 'int32'), presentLabels.length);
-
-        if (model) model.dispose();
-        model = buildCNN(presentLabels.length);
-        activeLabels = presentLabels;
-
-        const epochs = 18;
-        await model.fit(xs, ys, {
-          epochs,
-          batchSize: Math.min(16, Math.max(4, Math.floor(total / 4))),
-          shuffle: true,
-          validationSplit: 0.2,
-          callbacks: {
-            onEpochEnd: async (epoch, logs) => {
-              const acc = (logs.acc ?? logs.accuracy ?? 0) * 100;
-              const valAcc = logs.val_acc ?? logs.val_accuracy;
-              const valStr = valAcc !== undefined ? ` | 验证准确率: ${(valAcc * 100).toFixed(1)}%` : '';
-              logStatus(`训练中 Epoch ${epoch + 1}/${epochs}\nloss: ${logs.loss.toFixed(3)} | 训练准确率: ${acc.toFixed(1)}%${valStr}`);
-              await tf.nextFrame();
-            }
-          }
-        });
-
-        xs.dispose();
-        ys.dispose();
-
-        // 自动保存到 IndexedDB
-        await model.save(MODEL_KEY);
-        localStorage.setItem(META_KEY, JSON.stringify(activeLabels));
-        updateModelState();
-        logStatus(statusBox.textContent + '\n\n训练完成并已保存到浏览器本地！可直接点击“开始 / 停止 实时识别”。');
-      } catch (err) {
-        logStatus('训练出错：' + err.message);
-      } finally {
-        trainBtn.disabled = false;
-      }
-    };
-
-    async function tryLoadSavedModel(silent = false) {
-      try {
-        const meta = localStorage.getItem(META_KEY);
-        if (!meta) {
-          if (!silent) logStatus('浏览器本地暂无已保存的模型，请先采集并训练。');
-          return;
-        }
-        const loaded = await tf.loadLayersModel(MODEL_KEY);
-        if (model) model.dispose();
-        model = loaded;
-        activeLabels = JSON.parse(meta);
-        updateModelState();
-        if (!silent) logStatus(`已加载本地模型（${activeLabels.length} 类），可直接开始识别。`);
-      } catch (err) {
-        if (!silent) logStatus('未找到可用的本地模型，请先训练。');
-      }
-    }
-
-    document.getElementById('loadModelBtn').onclick = () => tryLoadSavedModel(false);
-
-    document.getElementById('exportModelBtn').onclick = async () => {
-      if (!model) {
-        logStatus('请先训练或加载模型后再导出。');
-        return;
-      }
-      await model.save('downloads://visign-cnn-model');
-      logStatus('已触发导出 visign-cnn-model.json 和权重 .bin 文件。');
-    };
-
-    function getSmoothedPrediction(label) {
-      predHistory.push(label);
-      if (predHistory.length > 7) predHistory.shift();
-      const counts = {};
-      let best = label;
-      let max = 0;
-      for (const l of predHistory) {
-        counts[l] = (counts[l] || 0) + 1;
-        if (counts[l] > max) {
-          max = counts[l];
-          best = l;
-        }
-      }
-      return best;
-    }
-
-    async function predictLoop() {
-      if (!predicting || !model || activeLabels.length === 0) return;
-
-      const frame = window.ViSignROI.captureFrame(video);
-      thumb.src = window.ViSignROI.getPreviewDataUrl();
-
-      const probs = tf.tidy(() => {
-        const input = tf.tensor4d(frame, [1, IMG_SIZE, IMG_SIZE, 3]);
-        return model.predict(input).dataSync();
-      });
-
-      let bestIdx = 0;
-      for (let i = 1; i < probs.length; i++) {
-        if (probs[i] > probs[bestIdx]) bestIdx = i;
-      }
-      const rawLabel = activeLabels[bestIdx];
-      const conf = (probs[bestIdx] * 100).toFixed(1);
-      const stableLabel = getSmoothedPrediction(rawLabel);
-
-      predChar.textContent = stableLabel;
-      predText.textContent = `当前识别：${stableLabel}`;
-      predConf.textContent = `置信度：${conf}%`;
-
-      requestAnimationFrame(predictLoop);
-    }
-
-    document.getElementById('togglePredBtn').onclick = () => {
-      if (!model || activeLabels.length === 0) {
-        logStatus('模型尚未就绪，请先采集样本并点击“开始训练并保存模型”。');
-        return;
-      }
-      predicting = !predicting;
-      predHistory = [];
-      if (predicting) {
-        logStatus('实时识别运行中...');
-        predictLoop();
-      } else {
-        predText.textContent = '已暂停识别';
-        logStatus('实时识别已暂停。');
-      }
-    };
-
-    renderLetterButtons();
-    initCamera().catch(err => {
-      logStatus('摄像头打开失败：' + err.message + '\n请确保通过 localhost 或 HTTPS 访问并允许摄像头权限。');
-    });
-  </script>
+  <section class="info-section" id="how-it-works">
+    <h2>How It Works</h2>
+    <p>Hand landmarks are tracked from camera frames or uploaded images and converted into letters, phrases, readable text, and spoken audio.</p>
+  </section>
 </body>
 </html>
