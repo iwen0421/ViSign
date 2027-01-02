@@ -891,9 +891,94 @@
     <p data-i18n="signsDesc">
       Basic A–Z fingerspelling reference for learning hand shapes and spelling words in hand_skeleton.html.
     </p>
-    <div class="sign-chart-box">
-      <img src="./download.webp" alt="Basic Sign Language Alphabet Reference A to Z" />
+      <section class="info-section" id="basic-signs">
+    <h2 data-i18n="signsTitle">Basic Sign Language Reference (A–Z)</h2>
+    <p data-i18n="signsDesc">
+      Basic A–Z fingerspelling reference for learning hand shapes and spelling words in hand_skeleton.html.
+    </p>
+
+    <!-- 把下面整块代码放在这里 -->
+    <div class="asl-svg-chart" style="margin-top: 20px; border: 2px solid #0d1117; border-radius: 16px; padding: 16px; background: #ffffff; overflow-x: auto;">
+      <svg viewBox="0 0 900 330" width="100%" role="img" aria-label="ASL A to Z fingerspelling reference grid">
+        <g id="aslGridCells"></g>
+      </svg>
     </div>
+
+    <script>
+      (function () {
+        const container = document.getElementById("aslGridCells");
+        if (!container) return;
+
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        const cols = 9;
+        const cellW = 94;
+        const cellH = 98;
+        const gap = 6;
+        const startX = 12;
+        const startY = 10;
+
+        const tipType = {
+          A: "thumb", B: "flat", C: "curve", D: "index", E: "claw",
+          F: "ok", G: "side", H: "two-side", I: "pinky", J: "motion",
+          K: "v-thumb", L: "l-shape", M: "three-over", N: "two-over", O: "circle",
+          P: "down-v", Q: "down-g", R: "cross", S: "fist", T: "thumb-in",
+          U: "pair", V: "v-shape", W: "w-shape", X: "hook", Y: "y-shape", Z: "motion"
+        };
+
+        letters.forEach((char, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          const x = startX + c * (cellW + gap);
+          const y = startY + r * (cellH + gap);
+          const kind = tipType[char] || "flat";
+
+          let shapeSvg = "";
+          if (kind === "thumb") {
+            shapeSvg = `<rect x="36" y="34" width="22" height="24" rx="6" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="56" y="26" width="8" height="20" rx="4" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "flat" || kind === "pair") {
+            shapeSvg = `<rect x="35" y="18" width="24" height="26" rx="5" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="36" y="42" width="22" height="16" rx="5" fill="#ffffff" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "curve" || kind === "circle" || kind === "ok") {
+            shapeSvg = `<circle cx="47" cy="36" r="14" fill="none" stroke="#0d1117" stroke-width="3"/>
+                        <circle cx="47" cy="36" r="7" fill="#9ef01a" stroke="#0d1117" stroke-width="1.5"/>`;
+          } else if (kind === "index" || kind === "hook") {
+            shapeSvg = `<rect x="43" y="16" width="8" height="28" rx="4" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="35" y="42" width="24" height="16" rx="5" fill="#ffffff" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "l-shape" || kind === "y-shape") {
+            shapeSvg = `<rect x="43" y="16" width="8" height="28" rx="4" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="51" y="36" width="16" height="8" rx="4" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="35" y="42" width="22" height="16" rx="5" fill="#ffffff" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "v-shape" || kind === "v-thumb" || kind === "w-shape" || kind === "cross") {
+            shapeSvg = `<line x1="44" y1="42" x2="35" y2="18" stroke="#0d1117" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="50" y1="42" x2="59" y2="18" stroke="#0d1117" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="35" y="42" width="24" height="16" rx="5" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "side" || kind === "two-side") {
+            shapeSvg = `<rect x="44" y="24" width="24" height="8" rx="4" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="32" y="28" width="18" height="24" rx="6" fill="#ffffff" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "down-v" || kind === "down-g") {
+            shapeSvg = `<rect x="35" y="20" width="24" height="16" rx="5" fill="#ffffff" stroke="#0d1117" stroke-width="2"/>
+                        <rect x="43" y="34" width="8" height="26" rx="4" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>`;
+          } else if (kind === "motion") {
+            shapeSvg = `<circle cx="47" cy="34" r="12" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>
+                        <path d="M33 52 Q47 64 61 52" fill="none" stroke="#0d1117" stroke-width="2.5" stroke-linecap="round"/>`;
+          } else {
+            shapeSvg = `<rect x="35" y="30" width="24" height="28" rx="7" fill="#9ef01a" stroke="#0d1117" stroke-width="2"/>`;
+          }
+
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("transform", `translate(${x}, ${y})`);
+          g.innerHTML = `
+            <rect width="${cellW}" height="${cellH}" rx="10" fill="#f9fafb" stroke="#0d1117" stroke-width="1.5"/>
+            ${shapeSvg}
+            <text x="${cellW / 2}" y="82" text-anchor="middle" font-size="16" font-weight="800" fill="#0d1117" font-family="sans-serif">${char}</text>
+          `;
+          container.appendChild(g);
+        });
+      })();
+    </script>
+  </section>
+
   </section>
 
   <footer class="site-footer">
